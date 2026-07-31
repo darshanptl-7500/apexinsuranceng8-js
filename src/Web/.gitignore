@@ -10,3 +10,8 @@ Thumbs.db
 ng8/node_modules/
 ng8/dist/
 ng8/out-tsc/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+e2e/.auth/
