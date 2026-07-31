@@ -157,22 +157,25 @@ Empty on initial definition. Populated during roadmap creation — each requirem
 
 | Requirement | Phase | Status |
 |---|---|---|
-| FND-01..09 | TBD | Pending |
-| SEC-01..16 | TBD | Pending |
-| AUTH-01..05 | TBD | Pending |
-| RPT-01..07 | TBD | Pending |
-| POL-01..06 | TBD | Pending |
-| COR-01..07 | TBD | Pending |
-| FIN-01..04 | TBD | Pending |
-| SCA-01..03 | TBD | Pending |
-| FE-01..08 | TBD | Pending |
-| TST-01..07 | TBD | Pending |
-| RET-01..07 | TBD | Pending |
+| FND-01..09 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Pending |
+| SEC-01..16 | Phase 2 (Security Baseline on Legacy) | Pending |
+| AUTH-01..05 | Phase 3 (Auth Cutover) | Pending |
+| RPT-01..07 | Phase 4 (Reporting Subsystem to Service Bus) | Pending |
+| POL-01..06 | Phase 5 (Anchor Policies Cutover) | Pending |
+| COR-01..07 | Phase 6 (Core Domains Cutover Wave) | Pending |
+| FIN-01..04 | Phase 7 (Financial + Claims + Scale Wave) | Pending |
+| SCA-01..03 | Phase 7 (Financial + Claims + Scale Wave) | Pending |
+| FE-01..08 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
+| TST-01..04, TST-06..07 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Pending |
+| TST-05 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
+| RET-01..07 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
+
+See `.planning/ROADMAP.md` for the per-requirement traceability table.
 
 **Coverage:**
-- v1 requirements: **74 total**
-- Mapped to phases: 0 (populated by roadmap)
-- Unmapped: 74 ⚠️
+- v1 requirements: **79 total** (corrected from previous 74 header — enumerated list totals 79)
+- Mapped to phases: **79**
+- Unmapped: **0**
 
 ---
 *Requirements defined: 2026-08-01*
