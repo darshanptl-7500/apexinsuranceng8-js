@@ -1,0 +1,17 @@
+<div>
+  <div class="page-header"><h1>Invoice Detail <span class="label label-info">Angular 8</span></h1>
+    <button class="btn btn-default" (click)="back()">Back</button></div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <div class="panel panel-default" *ngIf="invoice && !isLoading">
+    <div class="panel-body">
+      <dl class="dl-horizontal">
+        <dt>Number</dt><dd>{{ invoice.number || invoice.invoiceNumber }}</dd>
+        <dt>Customer</dt><dd>{{ invoice.customerName }}</dd>
+        <dt>Status</dt><dd>{{ invoice.status }}</dd>
+        <dt>Amount</dt><dd>{{ invoice.amount | currency }}</dd>
+        <dt>Due</dt><dd>{{ invoice.dueDate || invoice.due }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>

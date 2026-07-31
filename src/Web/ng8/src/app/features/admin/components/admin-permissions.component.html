@@ -1,0 +1,6 @@
+<div>
+  <div class="page-header"><h1>Permissions <span class="label label-info">Angular 8</span></h1></div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <pre *ngIf="matrix && !isLoading" style="background:#f5f5f5;padding:12px;">{{ matrix | json }}</pre>
+</div>

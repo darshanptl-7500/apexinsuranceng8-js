@@ -1,0 +1,9 @@
+CREATE OR ALTER PROCEDURE [dbo].[usp_ScanBatch_Search]
+  @Id INT = NULL,
+  @Search NVARCHAR(200) = NULL
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT @Id AS Id, @Search AS Search, 'ScanBatch' AS ResourceName, GETUTCDATE() AS RanAt;
+END
+GO

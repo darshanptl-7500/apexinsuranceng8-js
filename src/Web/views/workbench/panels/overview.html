@@ -1,0 +1,8 @@
+<div class="acip-wb-overview">
+  <h3>Overview</h3>
+  <dl class="dl-horizontal">
+    <dt ng-repeat-start="entry in vm.summaryEntries">{{ entry.label }}</dt>
+    <dd ng-repeat-end>{{ entry.value }}</dd>
+  </dl>
+  <p class="text-muted" ng-if="!vm.summaryEntries.length">No summary fields available.</p>
+</div>

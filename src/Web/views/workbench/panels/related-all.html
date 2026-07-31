@@ -1,0 +1,14 @@
+<div class="acip-wb-related-all">
+  <h3>All related</h3>
+  <div ng-repeat="group in vm.ctx.related.groups" class="acip-wb-related-group" style="margin-bottom:20px;">
+    <h4>{{ group.label }} <span class="badge">{{ group.count }}</span></h4>
+    <div class="text-muted" ng-if="!group.items.length">None</div>
+    <ul class="list-unstyled" ng-if="group.items.length">
+      <li ng-repeat="item in group.items" style="margin-bottom:8px;">
+        <a href="" ng-click="vm.openRelated(item)">{{ item.title }}</a>
+        <span class="label label-default" ng-if="item.status">{{ item.status }}</span>
+        <div class="text-muted small" ng-if="item.meta">{{ item.meta }}</div>
+      </li>
+    </ul>
+  </div>
+</div>

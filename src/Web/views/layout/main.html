@@ -1,0 +1,10 @@
+<div class="acip-main-layout">
+  <div ng-include="'views/layout/header.html'"></div>
+  <div class="acip-body-wrapper">
+    <div ng-include="'views/layout/sidebar.html'" class="acip-sidebar" ng-controller="WorkbenchNavController as wbNav"></div>
+    <main class="acip-main-content" role="main">
+      <div ui-view class="acip-page-content"></div>
+    </main>
+  </div>
+  <div ng-include="'views/layout/footer.html'"></div>
+</div>

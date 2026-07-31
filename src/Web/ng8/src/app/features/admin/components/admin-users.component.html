@@ -1,0 +1,25 @@
+<div>
+  <div class="page-header clearfix">
+    <h1>Users <span class="label label-info">Angular 8</span></h1>
+    <button class="btn btn-default pull-right" (click)="refresh()">Refresh</button>
+  </div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <div class="panel panel-default" *ngIf="!isLoading">
+    <div class="panel-heading">
+      <input class="form-control input-sm" style="max-width:280px;" [(ngModel)]="searchText" (keyup.enter)="refresh()" placeholder="Search users…">
+    </div>
+    <table class="table table-striped" *ngIf="items.length">
+      <thead><tr><th>Username</th><th>Display name</th><th>Roles</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let u of items" (click)="open(u)" style="cursor:pointer;">
+          <td>{{ u.userName || u.username }}</td>
+          <td>{{ u.displayName }}</td>
+          <td>{{ (u.roles || []).join(', ') }}</td>
+          <td>{{ u.status || (u.isActive ? 'Active' : 'Inactive') }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="text-muted" style="padding:16px;" *ngIf="!items.length">No users found.</p>
+  </div>
+</div>

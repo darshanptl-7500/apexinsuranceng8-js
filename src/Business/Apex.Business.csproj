@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{A1000004-0004-4000-8000-000000000004}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Apex.Business</RootNamespace>
+    <AssemblyName>Apex.Business</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AutoMapper, Version=8.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\AutoMapper.8.1.1\lib\net461\AutoMapper.dll</HintPath>
+      <Private>True</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
+      <Private>True</Private>
+      <SpecificVersion>False</SpecificVersion>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="Microsoft.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DTOs\AuthDtos.cs" />
+    <Compile Include="DTOs\BillingDtos.cs" />
+    <Compile Include="DTOs\BrokerDto.cs" />
+    <Compile Include="DTOs\ClaimDto.cs" />
+    <Compile Include="DTOs\CustomerDto.cs" />
+    <Compile Include="DTOs\PolicyDto.cs" />
+    <Compile Include="DTOs\UnderwritingDtos.cs" />
+    <Compile Include="Mapping\ApexAutoMapperProfile.cs" />
+    <Compile Include="Mapping\BillingAutoMapperProfile.cs" />
+    <Compile Include="Mapping\BrokerAutoMapperProfile.cs" />
+    <Compile Include="Mapping\ClaimAutoMapperProfile.cs" />
+    <Compile Include="Mapping\PolicyAutoMapperProfile.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\AuthService.cs" />
+    <Compile Include="Services\BrokerService.cs" />
+    <Compile Include="Services\ClaimService.cs" />
+    <Compile Include="Services\CustomerService.cs" />
+    <Compile Include="Services\LegacyClaimHelper.cs" />
+    <Compile Include="Services\OldCustomerManager.cs" />
+    <Compile Include="Services\PolicyService.cs" />
+    <Compile Include="Services\PremiumCalculator.cs" />
+    <Compile Include="Services\PricingEngine.cs" />
+    <Compile Include="Services\WorkbenchEntityTypes.cs" />
+    <Compile Include="Services\RatingHelper.cs" />
+    <Compile Include="Services\SubmissionService.cs" />
+    <Compile Include="Services\Generated\**\*.cs" />
+    <Compile Include="Services\Scale\**\*.cs" />
+    <Compile Include="DTOs\Generated\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Apex.Common.csproj">
+      <Project>{A1000001-0001-4000-8000-000000000001}</Project>
+      <Name>Apex.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Infrastructure\Apex.Infrastructure.csproj">
+      <Project>{A1000002-0002-4000-8000-000000000002}</Project>
+      <Name>Apex.Infrastructure</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Repositories\Apex.Repositories.csproj">
+      <Project>{A1000003-0003-4000-8000-000000000003}</Project>
+      <Name>Apex.Repositories</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

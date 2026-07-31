@@ -1,0 +1,160 @@
+<div class="acip-broker-dashboard">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-hand-right"></i>
+      Broker Portal
+    </h1>
+    <p class="text-muted">
+      Welcome{{ dashboard.user.userName ? ', ' + dashboard.user.userName : '' }}.
+      Track appointed brokers, book of business, and renewals.
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="dashboard.refresh()" ng-disabled="dashboard.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" style="margin-right:8px;"
+            ui-sref="app.dashboard.newQuote">
+      <i class="glyphicon glyphicon-plus"></i>
+      New Quote
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="dashboard.error">{{ dashboard.error }}</div>
+  <div class="text-center" ng-if="dashboard.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading broker dashboard…
+  </div>
+
+  <div ng-if="!dashboard.isLoading">
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.activeBrokers || 0) | number }}</div>
+          <div class="stat-label">Active Brokers</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.activePolicies || 0) | number }}</div>
+          <div class="stat-label">Active Policies</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-danger">{{ (dashboard.stats.renewalDue || 0) | number }}</div>
+          <div class="stat-label">Renewals (90d)</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.writtenPremium || 0) | currency }}</div>
+          <div class="stat-label">Written Premium</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Broker Book (top 50 by premium)</h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;"
+                  ng-model="dashboard.statusFilter"
+                  ng-change="dashboard.applyFilters()">
+            <option value="ALL">All statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control"
+                 placeholder="Search broker code, name, state…"
+                 ng-model="dashboard.searchText"
+                 ng-model-options="{ debounce: 300 }"
+                 ng-change="dashboard.applyFilters()" />
+          <span class="input-group-btn">
+            <button class="btn btn-primary" type="button" ng-click="dashboard.applyFilters()">Search</button>
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped table-condensed table-hover">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Broker</th>
+                <th>State</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Policies</th>
+                <th>Renewals due</th>
+                <th>Written premium</th>
+                <th>Appointed</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in dashboard.filteredQueue track by row.id">
+                <td><strong>{{ row.brokerCode }}</strong></td>
+                <td>{{ row.brokerName }}</td>
+                <td>{{ row.licenseState }}</td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-success': row.status === 'Active',
+                          'label-warning': row.status === 'Suspended',
+                          'label-default': row.status !== 'Active' && row.status !== 'Suspended'
+                        }">{{ row.status }}</span>
+                </td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-danger': row.priority === 'High',
+                          'label-warning': row.priority === 'Medium',
+                          'label-default': row.priority === 'Low'
+                        }">{{ row.priority }}</span>
+                </td>
+                <td>{{ row.policyCount | number }}</td>
+                <td>{{ row.renewalDueCount | number }}</td>
+                <td>{{ row.writtenPremium | currency }}</td>
+                <td>{{ row.appointmentDate | date:'yyyy-MM-dd' }}</td>
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-xs btn-default"
+                          ng-click="dashboard.openBroker(row)">
+                    Open
+                  </button>
+                  <button type="button" class="btn btn-xs btn-primary"
+                          ui-sref="app.dashboard.newQuote({ brokerId: row.id, brokerName: row.brokerName, brokerCode: row.brokerCode })">
+                    New quote
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="!dashboard.filteredQueue.length">
+                <td colspan="10" class="text-muted text-center">No brokers match the current filters.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-muted small">
+          Active quotes: {{ (dashboard.stats.activeQuotes || 0) | number }}
+          · Est. commission (12%): {{ (dashboard.stats.commissionYTD || 0) | currency }}
+        </p>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title">Recent Activity</h3>
+      </div>
+      <ul class="list-group">
+        <li class="list-group-item" ng-repeat="item in dashboard.recentActivity track by $index">
+          <span class="badge">{{ item.type }}</span>
+          {{ item.description }}
+          <span class="text-muted pull-right">{{ item.timestamp | date:'yyyy-MM-dd' }}</span>
+        </li>
+        <li class="list-group-item text-muted" ng-if="!dashboard.recentActivity.length">No recent activity.</li>
+      </ul>
+    </div>
+  </div>
+</div>

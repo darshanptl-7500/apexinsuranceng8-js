@@ -1,0 +1,93 @@
+<div class="acip-workbench" ng-if="vm.ctx">
+  <ol class="breadcrumb acip-wb-breadcrumb" ng-if="vm.ctx.record && vm.ctx.record.breadcrumb">
+    <li ng-repeat="crumb in vm.ctx.record.breadcrumb" ng-class="{ active: $last }">
+      <a href="" ng-if="crumb.sref && !$last" ng-click="vm.openCrumb(crumb)">{{ crumb.label }}</a>
+      <span ng-if="!crumb.sref || $last">{{ crumb.label }}</span>
+    </li>
+  </ol>
+
+  <div class="alert alert-danger" ng-if="vm.ctx.error">{{ vm.ctx.error }}</div>
+  <div class="text-center text-muted" ng-if="vm.ctx.isLoading" style="padding:48px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading workbench…
+  </div>
+
+  <div ng-if="!vm.ctx.isLoading && vm.ctx.record">
+    <div class="acip-wb-header clearfix">
+      <div class="pull-left">
+        <div class="acip-wb-type text-muted text-uppercase">{{ vm.registry.label || vm.ctx.entityType }}</div>
+        <h1 class="acip-wb-title">
+          {{ vm.ctx.record.title }}
+          <span class="label"
+                ng-class="'label-' + (vm.ctx.record.statusTone || 'default')">
+            {{ vm.ctx.record.status }}
+          </span>
+        </h1>
+        <p class="acip-wb-subtitle text-muted" ng-if="vm.ctx.record.subtitle">
+          {{ vm.ctx.record.subtitle }}
+        </p>
+      </div>
+      <div class="pull-right acip-wb-actions">
+        <button type="button" class="btn"
+                ng-class="vm.ctx.isFavorite ? 'btn-warning' : 'btn-default'"
+                ng-click="vm.toggleFavorite()"
+                title="{{ vm.ctx.isFavorite ? 'Remove favorite' : 'Add favorite' }}">
+          <i class="glyphicon" ng-class="vm.ctx.isFavorite ? 'glyphicon-star' : 'glyphicon-star-empty'"></i>
+        </button>
+        <div class="btn-group" ng-if="vm.actions.length">
+          <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
+            Quick actions <span class="caret"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-right">
+            <li ng-repeat="action in vm.actions">
+              <a href="" ng-click="vm.runAction(action)">
+                <i class="glyphicon" ng-class="action.icon" ng-if="action.icon"></i>
+                {{ action.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
+        <button type="button" class="btn btn-default" ng-click="vm.refresh()" ng-disabled="vm.ctx.isLoading">
+          <i class="glyphicon glyphicon-refresh"></i> Refresh
+        </button>
+        <button type="button" class="btn btn-default" ng-click="vm.openLegacy()">
+          <i class="glyphicon glyphicon-new-window"></i> Full module detail
+        </button>
+      </div>
+    </div>
+
+    <ul class="nav nav-tabs acip-wb-tabs">
+      <li ng-repeat="tab in vm.registry.tabs"
+          ng-class="{ active: vm.ctx.activeTab && vm.ctx.activeTab.id === tab.id }">
+        <a href="" ng-click="vm.selectTab(tab)">{{ tab.label }}</a>
+      </li>
+    </ul>
+
+    <div class="row acip-wb-body">
+      <div class="col-md-8">
+        <div class="acip-wb-panel"
+             ng-include="vm.ctx.activeTab.panel">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="acip-wb-rail">
+          <h4>Related records</h4>
+          <div ng-if="!vm.ctx.related || !vm.ctx.related.groups.length" class="text-muted">
+            No related records.
+          </div>
+          <div class="acip-wb-related-group"
+               ng-repeat="group in vm.ctx.related.groups"
+               ng-if="group.items && group.items.length">
+            <h5>{{ group.label }} <span class="badge">{{ group.count }}</span></h5>
+            <ul class="list-unstyled">
+              <li ng-repeat="item in group.items | limitTo:6">
+                <a href="" ng-click="vm.openRelated(item)">{{ item.title }}</a>
+                <span class="label label-default" ng-if="item.status">{{ item.status }}</span>
+                <div class="text-muted small" ng-if="item.meta">{{ item.meta }}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

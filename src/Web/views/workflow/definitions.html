@@ -1,0 +1,145 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-blackboard"></i> Workflow Definitions</h1>
+    <p class="text-muted">
+      Read-only catalog of workflow definitions (visual designer deferred).
+      <span class="label label-info" ng-if="vm.readOnly">Read-only</span>
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" ng-click="vm.goCreate()" style="margin-left:8px;">
+      New Task
+    </button>
+    <button type="button" class="btn btn-info pull-right" ng-click="vm.goSla()" style="margin-left:8px;">
+      SLA Monitor
+    </button>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.goTasks()">
+      Task Queue
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading definitions…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.definitionCount || vm.items.length || 0) | number }}</div>
+          <div class="stat-label">Definitions</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (vm.stats.active || 0) | number }}</div>
+          <div class="stat-label">Active</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-muted">{{ (vm.stats.inactive || 0) | number }}</div>
+          <div class="stat-label">Inactive</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading clearfix">
+            <h3 class="panel-title pull-left">Definitions <span class="badge">{{ vm.items.length | number }}</span></h3>
+            <div class="pull-right">
+              <select class="form-control input-sm" style="width:130px;display:inline-block;margin-right:6px;"
+                      ng-model="vm.entityFilter" ng-change="vm.applyFilters()">
+                <option value="ALL">All entities</option>
+                <option ng-repeat="e in vm.entityTypes" value="{{e.code}}">{{ e.code }} ({{ e.count }})</option>
+              </select>
+              <select class="form-control input-sm" style="width:120px;display:inline-block;"
+                      ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+                <option value="ALL">All status</option>
+                <option ng-repeat="s in vm.statusOptions" value="{{s}}">{{s}}</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+              <input type="text" class="form-control" placeholder="Search code or name…"
+                     ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+              <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+            </div>
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Entity</th>
+                  <th>Steps</th>
+                  <th>Instances</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="row in vm.items"
+                    style="cursor:pointer;"
+                    ng-click="vm.select(row)"
+                    ng-class="{'info': vm.selected && vm.selected.id === row.id}">
+                  <td><code>{{ row.workflowCode }}</code><div class="text-muted small">v{{ row.version }}</div></td>
+                  <td>{{ row.workflowName }}</td>
+                  <td>{{ row.entityType }}</td>
+                  <td>{{ row.stepCount }}</td>
+                  <td>{{ row.instanceCount | number }}
+                    <span class="text-muted small" ng-if="row.openTaskCount">· {{ row.openTaskCount }} open</span>
+                  </td>
+                  <td>
+                    <span class="label" ng-class="row.isActive ? 'label-success' : 'label-default'">{{ row.status }}</span>
+                  </td>
+                </tr>
+                <tr ng-if="!vm.items.length">
+                  <td colspan="6" class="text-center text-muted">No workflow definitions found.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="panel panel-default" ng-if="vm.selected">
+          <div class="panel-heading">
+            <h3 class="panel-title">{{ vm.selected.workflowName }}</h3>
+          </div>
+          <div class="panel-body">
+            <p>
+              <code>{{ vm.selected.workflowCode }}</code>
+              · {{ vm.selected.entityType }}
+              · v{{ vm.selected.version }}
+              · <span class="label" ng-class="vm.selected.isActive ? 'label-success' : 'label-default'">{{ vm.selected.status }}</span>
+            </p>
+            <p class="text-muted small">
+              Created {{ vm.selected.createdDate | date:'MM/dd/yyyy' }}
+              · {{ vm.selected.instanceCount | number }} instances
+              · {{ vm.selected.openTaskCount | number }} open tasks
+            </p>
+            <h4>Steps</h4>
+            <ol ng-if="vm.selected.steps && vm.selected.steps.length">
+              <li ng-repeat="step in vm.selected.steps">{{ step }}</li>
+            </ol>
+            <p class="text-muted" ng-if="!vm.selected.steps || !vm.selected.steps.length">No steps defined in DefinitionJson.</p>
+            <h4>Definition JSON</h4>
+            <pre style="max-height:180px;overflow:auto;white-space:pre-wrap;">{{ vm.selected.definitionJson || '—' }}</pre>
+            <p class="text-muted small" style="margin-bottom:0;">
+              Editing and visual design are not enabled — this screen is a read-only inventory.
+            </p>
+          </div>
+        </div>
+        <div class="panel panel-default" ng-if="!vm.selected">
+          <div class="panel-body text-muted text-center" style="padding:40px;">
+            Select a definition to view steps and JSON.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<connectionStrings>
+  <!--
+    Copy to connectionStrings.config and set Password.
+    Azure SQL example (do not commit real passwords):
+  -->
+  <add name="ApexDb"
+       connectionString="Server=tcp:acip-sql-server.database.windows.net,1433;Database=ApexInsurance;User ID=acip-admin;Password=__PASSWORD__;Encrypt=True;TrustServerCertificate=False;MultipleActiveResultSets=True;Connection Timeout=30;"
+       providerName="System.Data.SqlClient" />
+</connectionStrings>

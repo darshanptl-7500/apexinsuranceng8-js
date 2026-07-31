@@ -1,0 +1,81 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <button type="button" class="btn btn-default btn-sm pull-left" ng-click="vm.back()" style="margin-right:12px;">
+      <i class="glyphicon glyphicon-arrow-left"></i> Library
+    </button>
+    <h1><i class="glyphicon glyphicon-search"></i> OCR Queue</h1>
+    <p class="text-muted">
+      Simulated OCR pipeline: jobs start as <strong>Pending</strong>, then move to <strong>Completed</strong> (or Failed) with extracted text and confidence.
+      Auto-refreshes while jobs are open.
+    </p>
+    <div class="pull-right">
+      <button type="button" class="btn btn-primary" ng-click="vm.processPending()"
+              ng-disabled="vm.isLoading || vm.isProcessing || !vm.pendingCount"
+              style="margin-right:8px;">
+        <i class="glyphicon glyphicon-play"></i> Process pending
+        <span ng-if="vm.pendingCount">({{ vm.pendingCount }})</span>
+      </button>
+      <button type="button" class="btn btn-default" ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+        <i class="glyphicon glyphicon-refresh"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading OCR queue…
+  </div>
+
+  <div class="panel panel-default" ng-if="!vm.isLoading">
+    <div class="panel-heading">
+      <h3 class="panel-title">Jobs <span class="badge">{{ vm.items.length }}</span></h3>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Status</th>
+            <th>Confidence</th>
+            <th>Created</th>
+            <th>Completed</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="row in vm.items">
+            <td>
+              <a href="" ng-click="vm.open(row.documentId)">{{ row.documentName }}</a>
+              <div class="text-muted small">#{{ row.documentId }} · job {{ row.id }}</div>
+              <div class="text-danger small" ng-if="row.errorMessage">{{ row.errorMessage }}</div>
+            </td>
+            <td>
+              <span class="label"
+                    ng-class="{
+                      'label-success': row.status === 'Completed',
+                      'label-warning': row.status === 'Pending' || row.status === 'Queued' || row.status === 'Processing',
+                      'label-danger': row.status === 'Failed',
+                      'label-default': row.status !== 'Completed' && row.status !== 'Pending' && row.status !== 'Queued' && row.status !== 'Processing' && row.status !== 'Failed'
+                    }">{{ row.status }}</span>
+            </td>
+            <td>
+              <span ng-if="row.confidenceScore != null">{{ row.confidenceScore | number:1 }}%</span>
+              <span class="text-muted" ng-if="row.confidenceScore == null">—</span>
+            </td>
+            <td>{{ row.createdDate | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+            <td>{{ row.completedDate | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+            <td class="text-right">
+              <button type="button" class="btn btn-xs btn-default"
+                      ng-if="row.status === 'Failed' || row.status === 'Pending' || row.status === 'Processing'"
+                      ng-click="vm.retry(row.id)">Retry</button>
+              <button type="button" class="btn btn-xs btn-default" ng-click="vm.open(row.documentId)">Open</button>
+            </td>
+          </tr>
+          <tr ng-if="!vm.items.length">
+            <td colspan="6" class="text-muted">No OCR jobs found. Queue OCR from document upload or document detail.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

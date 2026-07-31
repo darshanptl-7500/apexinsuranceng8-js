@@ -1,0 +1,165 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-envelope"></i> Email Templates</h1>
+    <p class="text-muted">
+      Channel templates from <code>dbo.NotificationTemplates</code>.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" ng-click="vm.toggleForm()">
+      <i class="glyphicon glyphicon-plus"></i> {{ vm.showForm && !vm.form.id ? 'Cancel' : 'New Template' }}
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+
+  <div class="panel panel-default" ng-if="vm.showForm">
+    <div class="panel-heading">
+      <h3 class="panel-title">{{ vm.form.id ? 'Edit template' : 'New template' }}</h3>
+    </div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Code</label>
+            <input type="text" class="form-control" ng-model="vm.form.code"
+                   ng-disabled="!!vm.form.id" placeholder="e.g. WELCOME" />
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-control" ng-model="vm.form.name" placeholder="Display name" />
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Channel</label>
+            <select class="form-control" ng-model="vm.form.channel"
+                    ng-options="c for c in vm.channelOptions"></select>
+          </div>
+        </div>
+        <div class="col-sm-2">
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <div class="checkbox">
+              <label><input type="checkbox" ng-model="vm.form.isActive" /> Active</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" class="form-control" ng-model="vm.form.subject" placeholder="Optional subject line" />
+      </div>
+      <div class="form-group">
+        <label>Body</label>
+        <textarea class="form-control" rows="6" ng-model="vm.form.body"
+                  placeholder="Body template with merge tokens"></textarea>
+      </div>
+      <button type="button" class="btn btn-success" ng-click="vm.save()" ng-disabled="vm.saving">Save</button>
+      <button type="button" class="btn btn-default" ng-click="vm.showForm = false">Cancel</button>
+    </div>
+  </div>
+
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading templates…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.totalTemplates || vm.total || 0) | number }}</div>
+          <div class="stat-label">Templates</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (vm.stats.active || 0) | number }}</div>
+          <div class="stat-label">Active</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-info">{{ (vm.stats.email || 0) | number }}</div>
+          <div class="stat-label">Email channel</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading clearfix">
+            <h3 class="panel-title pull-left">Library <span class="badge">{{ vm.total | number }}</span></h3>
+            <div class="pull-right">
+              <select class="form-control input-sm" style="width:120px;display:inline-block;margin-right:6px;"
+                      ng-model="vm.channelFilter" ng-change="vm.applyFilters()">
+                <option value="ALL">All channels</option>
+                <option ng-repeat="c in vm.channelOptions" value="{{c}}">{{c}}</option>
+              </select>
+              <select class="form-control input-sm" style="width:120px;display:inline-block;"
+                      ng-model="vm.activeFilter" ng-change="vm.applyFilters()">
+                <option value="ALL">All status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+              <input type="text" class="form-control" placeholder="Search code, name, subject…"
+                     ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+              <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+            </div>
+            <table class="table table-hover">
+              <thead>
+                <tr><th>Code</th><th>Name</th><th>Channel</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="row in vm.items"
+                    ng-click="vm.select(row)"
+                    style="cursor:pointer;"
+                    ng-class="{'info': vm.selected && vm.selected.id === row.id}">
+                  <td><code>{{ row.code }}</code></td>
+                  <td>{{ row.name }}</td>
+                  <td><span class="label label-default">{{ row.channel }}</span></td>
+                  <td>
+                    <span class="label" ng-class="row.isActive ? 'label-success' : 'label-warning'">
+                      {{ row.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                </tr>
+                <tr ng-if="!vm.items.length">
+                  <td colspan="4" class="text-muted">No templates found. Run seed <code>13_email_templates_sample.sql</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="panel panel-default" ng-if="vm.selected">
+          <div class="panel-heading clearfix">
+            <h3 class="panel-title pull-left">{{ vm.selected.name }}</h3>
+            <button type="button" class="btn btn-primary btn-xs pull-right" ng-click="vm.editSelected()">Edit</button>
+          </div>
+          <div class="panel-body">
+            <p><strong>Code:</strong> <code>{{ vm.selected.code }}</code></p>
+            <p><strong>Channel:</strong> {{ vm.selected.channel }}</p>
+            <p><strong>Subject:</strong> {{ vm.selected.subject || '—' }}</p>
+            <pre style="white-space:pre-wrap;max-height:320px;overflow:auto;">{{ vm.selected.body }}</pre>
+          </div>
+        </div>
+        <div class="panel panel-default" ng-if="!vm.selected">
+          <div class="panel-body text-muted">Select a template to preview the body.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

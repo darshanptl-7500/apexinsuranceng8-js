@@ -1,0 +1,163 @@
+<div class="acip-claims-dashboard">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-alert"></i>
+      Claims Workbench
+    </h1>
+    <p class="text-muted">
+      Welcome{{ dashboard.user.userName ? ', ' + dashboard.user.userName : '' }}.
+      Monitor open claims, litigation, and incurred exposure.
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="dashboard.refresh()" ng-disabled="dashboard.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" style="margin-right:8px;"
+            ui-sref="app.claims.create">
+      <i class="glyphicon glyphicon-plus"></i>
+      New Claim
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="dashboard.error">{{ dashboard.error }}</div>
+  <div class="text-center" ng-if="dashboard.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading claims dashboard…
+  </div>
+
+  <div ng-if="!dashboard.isLoading">
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.openClaims || 0) | number }}</div>
+          <div class="stat-label">Open</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-danger">{{ (dashboard.stats.pendingReview || 0) | number }}</div>
+          <div class="stat-label">Litigation</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (dashboard.stats.closedClaims || 0) | number }}</div>
+          <div class="stat-label">Closed</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.totalIncurred || 0) | currency }}</div>
+          <div class="stat-label">Total Incurred</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Claims Queue (recent 50)</h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;"
+                  ng-model="dashboard.statusFilter"
+                  ng-change="dashboard.applyFilters()">
+            <option value="ALL">All statuses</option>
+            <option value="Open">Open</option>
+            <option value="Litigation">Litigation</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control"
+                 placeholder="Search claim, customer, policy…"
+                 ng-model="dashboard.searchText"
+                 ng-model-options="{ debounce: 300 }"
+                 ng-change="dashboard.applyFilters()" />
+          <span class="input-group-btn">
+            <button class="btn btn-primary" type="button" ng-click="dashboard.applyFilters()">Search</button>
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped table-condensed table-hover">
+            <thead>
+              <tr>
+                <th>Claim</th>
+                <th>Customer</th>
+                <th>Policy</th>
+                <th>Type</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Reported</th>
+                <th>Reserved</th>
+                <th>Incurred</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in dashboard.filteredQueue track by row.id">
+                <td><strong>{{ row.claimNumber }}</strong></td>
+                <td>{{ row.customerName }}</td>
+                <td>{{ row.policyNumber }}</td>
+                <td>{{ row.claimType }}</td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-danger': row.priority === 'High',
+                          'label-warning': row.priority === 'Medium',
+                          'label-default': row.priority === 'Low'
+                        }">{{ row.priority }}</span>
+                </td>
+                <td>
+                        <span class="label"
+                              ng-class="{
+                                'label-primary': row.status === 'Open',
+                                'label-danger': row.status === 'Litigation',
+                                'label-success': row.status === 'Closed',
+                                'label-default': row.status !== 'Open' && row.status !== 'Litigation' && row.status !== 'Closed'
+                              }">{{ row.status }}</span>
+                </td>
+                <td>{{ row.reportedDate | date:'yyyy-MM-dd' }}</td>
+                <td>{{ row.totalReserved | currency }}</td>
+                <td>{{ row.totalIncurred | currency }}</td>
+                <td class="text-nowrap">
+                  <button type="button" class="btn btn-xs btn-default"
+                          ng-click="dashboard.openClaim(row)">
+                    Open
+                  </button>
+                  <button type="button" class="btn btn-xs btn-primary"
+                          ng-if="row.status === 'Open' || row.status === 'Litigation'"
+                          ng-click="dashboard.assignClaim(row)"
+                          ng-disabled="row._busy">
+                    Assign to me
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="!dashboard.filteredQueue.length">
+                <td colspan="10" class="text-muted text-center">No claims match the current filters.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-muted small" ng-if="dashboard.stats.avgResolutionDays">
+          Avg resolution days (closed claims): {{ dashboard.stats.avgResolutionDays }}
+          · Total claims in DB: {{ dashboard.stats.totalClaims | number }}
+        </p>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title">Recent Activity</h3>
+      </div>
+      <ul class="list-group">
+        <li class="list-group-item" ng-repeat="item in dashboard.recentActivity track by $index">
+          <span class="badge">{{ item.type }}</span>
+          {{ item.description }}
+          <span class="text-muted pull-right">{{ item.timestamp | date:'yyyy-MM-dd HH:mm' }}</span>
+        </li>
+        <li class="list-group-item text-muted" ng-if="!dashboard.recentActivity.length">No recent activity.</li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,161 @@
+<div class="acip-workqueue-dashboard">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-list-alt"></i>
+      Work Queue
+    </h1>
+    <p class="text-muted">
+      Welcome{{ dashboard.user.userName ? ', ' + dashboard.user.userName : '' }}.
+      Track pending workflow tasks, SLA due dates, and assignments.
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="dashboard.refresh()" ng-disabled="dashboard.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" style="margin-right:8px;"
+            ui-sref="app.dashboard.newTask">
+      <i class="glyphicon glyphicon-plus"></i>
+      New Task
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="dashboard.error">{{ dashboard.error }}</div>
+  <div class="text-center" ng-if="dashboard.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading work queue…
+  </div>
+
+  <div ng-if="!dashboard.isLoading">
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.myTasks || 0) | number }}</div>
+          <div class="stat-label">Open Tasks</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-danger">{{ (dashboard.stats.overdue || 0) | number }}</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-warning">{{ (dashboard.stats.dueToday || 0) | number }}</div>
+          <div class="stat-label">Due Today</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (dashboard.stats.completedThisWeek || 0) | number }}</div>
+          <div class="stat-label">Completed (7d)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Task Queue</h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;"
+                  ng-model="dashboard.statusFilter"
+                  ng-change="dashboard.applyFilters()">
+            <option value="ALL">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Assigned">Assigned</option>
+            <option value="InProgress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control"
+                 placeholder="Search task, entity, assignee…"
+                 ng-model="dashboard.searchText"
+                 ng-model-options="{ debounce: 300 }"
+                 ng-change="dashboard.applyFilters()" />
+          <span class="input-group-btn">
+            <button class="btn btn-primary" type="button" ng-click="dashboard.applyFilters()">Search</button>
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-striped table-hover">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Entity</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Due</th>
+                <th>Assignee</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in dashboard.filteredQueue"
+                  ng-class="{'danger': row.isOverdue && row.status !== 'Completed'}">
+                <td>
+                  <a href="" ng-click="dashboard.openTask(row)">{{ row.taskCode }}</a>
+                  <div class="text-muted small">{{ row.taskName }}</div>
+                </td>
+                <td>{{ row.entityType }} #{{ row.entityId }}</td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-default': row.status === 'Pending',
+                          'label-info': row.status === 'Assigned',
+                          'label-primary': row.status === 'InProgress',
+                          'label-success': row.status === 'Completed',
+                          'label-warning': row.status !== 'Pending' && row.status !== 'Assigned' && row.status !== 'InProgress' && row.status !== 'Completed'
+                        }">{{ row.status }}</span>
+                </td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-danger': row.priority === 'High',
+                          'label-warning': row.priority === 'Normal' || row.priority === 'Medium',
+                          'label-default': row.priority !== 'High' && row.priority !== 'Normal' && row.priority !== 'Medium'
+                        }">{{ row.priority }}</span>
+                </td>
+                <td>
+                  <span ng-if="row.dueDate">{{ row.dueDate | date:'MM/dd/yyyy HH:mm' }}</span>
+                  <span ng-if="!row.dueDate" class="text-muted">—</span>
+                  <span class="label label-danger" ng-if="row.isOverdue && row.status !== 'Completed'">Overdue</span>
+                </td>
+                <td>{{ row.assignedTo || 'Unassigned' }}</td>
+                <td class="text-right" style="white-space:nowrap;">
+                  <button type="button" class="btn btn-xs btn-default"
+                          ng-click="dashboard.assignTask(row)"
+                          ng-disabled="row._busy || row.status === 'Completed'">
+                    Assign
+                  </button>
+                  <button type="button" class="btn btn-xs btn-success"
+                          ng-click="dashboard.completeTask(row)"
+                          ng-disabled="row._busy || row.status === 'Completed'">
+                    Complete
+                  </button>
+                </td>
+              </tr>
+              <tr ng-if="!dashboard.filteredQueue.length">
+                <td colspan="7" class="text-center text-muted">No tasks match the current filters.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default" ng-if="dashboard.recentActivity.length">
+      <div class="panel-heading">
+        <h3 class="panel-title">Recent Activity</h3>
+      </div>
+      <ul class="list-group">
+        <li class="list-group-item" ng-repeat="item in dashboard.recentActivity">
+          <span class="text-muted small">{{ item.timestamp | date:'MM/dd HH:mm' }}</span>
+          — {{ item.description }}
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

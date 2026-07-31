@@ -1,0 +1,105 @@
+// Apex Commercial Insurance Platform - Main Stylesheet
+// Compiled via Grunt sass task
+
+@import 'variables';
+@import 'layout';
+@import 'forms';
+
+// Bootstrap overrides
+// TODO(2019-03): Consider extracting to _bootstrap-overrides.scss
+
+a {
+  color: $acip-secondary;
+
+  &:hover, &:focus {
+    color: $acip-primary;
+  }
+}
+
+.page-header h1 {
+  font-size: 24px;
+  color: $acip-primary;
+  margin-top: 0;
+}
+
+.breadcrumb {
+  background-color: transparent;
+  padding: 8px 0;
+  margin-bottom: 15px;
+}
+
+.alert {
+  border-radius: $acip-border-radius;
+}
+
+.acip-stat-card {
+  background: #fff;
+  border: 1px solid $acip-gray-300;
+  border-radius: $acip-border-radius;
+  padding: 15px;
+  margin-bottom: 15px;
+  box-shadow: $acip-box-shadow;
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    color: $acip-primary;
+
+    &.text-success { color: #3c763d; }
+    &.text-danger { color: #a94442; }
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: $acip-gray-500;
+    text-transform: uppercase;
+  }
+}
+
+.gly-spin {
+  animation: acip-spin 1s infinite linear;
+}
+
+@keyframes acip-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(359deg); }
+}
+
+.acip-underwriter-dashboard {
+  .page-header {
+    position: relative;
+    margin-bottom: 20px;
+
+    .btn.pull-right {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+  }
+}
+
+// Notification badge
+.acip-notification-bell .badge {
+  position: relative;
+  top: -8px;
+  left: -5px;
+  background-color: $acip-danger;
+}
+
+// Environment label
+.acip-env-label {
+  margin-left: 8px;
+  font-size: 10px;
+  vertical-align: middle;
+}
+
+// IE warning
+.acip-ie-warning {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0;
+  border-radius: 0;
+  z-index: $acip-z-loading;
+}

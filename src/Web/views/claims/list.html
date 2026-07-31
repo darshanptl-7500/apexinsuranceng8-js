@@ -1,0 +1,87 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-alert"></i> Claims</h1>
+    <p class="text-muted">
+      Browse open, litigated, and closed claims.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" style="margin-right:8px;"
+            ui-sref="app.claims.create">
+      <i class="glyphicon glyphicon-plus"></i> New Claim
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading claims…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ (vm.stats.totalClaims || vm.total || 0) | number }}</div><div class="stat-label">Total</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-danger">{{ (vm.stats.open || 0) | number }}</div><div class="stat-label">Open</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-warning">{{ (vm.stats.litigation || 0) | number }}</div><div class="stat-label">Litigation</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ (vm.stats.totalIncurred || 0) | currency }}</div><div class="stat-label">Total Incurred</div></div></div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Claims Directory <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;"
+                  ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All statuses</option>
+            <option value="Open">Open</option>
+            <option value="Litigation">Litigation</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:480px;">
+          <input type="text" class="form-control" placeholder="Search claim, customer, policy…"
+                 ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn">
+            <button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button>
+          </span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover">
+            <thead>
+              <tr>
+                <th>Claim #</th><th>Customer</th><th>Policy</th><th>Type</th>
+                <th>Status</th><th>Reported</th><th>Incurred</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in vm.items">
+                <td><a href="" ng-click="vm.open(row)">{{ row.claimNumber }}</a></td>
+                <td>{{ row.customerName }}</td>
+                <td>{{ row.policyNumber }}</td>
+                <td>{{ row.claimType }}</td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-danger': row.status==='Open',
+                          'label-warning': row.status==='Litigation',
+                          'label-success': row.status==='Closed',
+                          'label-default': row.status!=='Open' && row.status!=='Litigation' && row.status!=='Closed'
+                        }">{{ row.status }}</span>
+                </td>
+                <td>{{ row.reportedDate | date:'MM/dd/yyyy' }}</td>
+                <td>{{ row.totalIncurred | currency }}</td>
+                <td class="text-right"><button type="button" class="btn btn-xs btn-default" ng-click="vm.open(row)">Open</button></td>
+              </tr>
+              <tr ng-if="!vm.items.length"><td colspan="8" class="text-center text-muted">No claims match the current filters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+    </div>
+  </div>
+</div>

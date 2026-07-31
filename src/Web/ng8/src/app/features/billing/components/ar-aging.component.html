@@ -1,0 +1,16 @@
+<div>
+  <div class="page-header"><h1>AR Aging <span class="label label-info">Angular 8</span></h1></div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <table class="table table-striped" *ngIf="!isLoading && buckets.length">
+    <thead><tr><th>Bucket</th><th>Count</th><th>Amount</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let b of buckets">
+        <td>{{ b.label || b.bucket || b.name }}</td>
+        <td>{{ b.count }}</td>
+        <td>{{ b.amount | currency }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="text-muted" *ngIf="!isLoading && !buckets.length">No aging data.</p>
+</div>

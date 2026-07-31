@@ -1,0 +1,26 @@
+<div>
+  <div class="page-header clearfix">
+    <h1>Document Library <span class="label label-info">Angular 8</span></h1>
+    <button class="btn btn-primary pull-right" (click)="upload()">Upload</button>
+    <button class="btn btn-default pull-right" style="margin-right:8px;" (click)="refresh()">Refresh</button>
+  </div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <div class="panel panel-default" *ngIf="!isLoading">
+    <div class="panel-heading">
+      <input class="form-control input-sm" style="max-width:280px;" [(ngModel)]="searchText" (keyup.enter)="applyFilters()" placeholder="Search documents…">
+    </div>
+    <table class="table table-striped" *ngIf="items.length">
+      <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Uploaded</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let row of items" (click)="open(row)" style="cursor:pointer;">
+          <td>{{ row.name || row.fileName }}</td>
+          <td>{{ row.contentType || row.type }}</td>
+          <td>{{ row.status }}</td>
+          <td>{{ row.uploadedAt || row.createdAt }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="text-muted" style="padding:16px;" *ngIf="!items.length">No documents.</p>
+  </div>
+</div>

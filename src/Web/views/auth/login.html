@@ -1,0 +1,73 @@
+<div class="acip-login-page">
+  <div class="acip-login-container">
+    <div class="panel panel-default acip-login-panel">
+      <div class="panel-heading text-center">
+        <h2 class="acip-login-title">
+          <span class="acip-logo-lg">ACIP</span>
+        </h2>
+        <p class="text-muted" translate="AUTH.SIGN_IN_SUBTITLE">Apex Commercial Insurance Platform</p>
+      </div>
+
+      <div class="panel-body">
+        <div class="alert alert-warning" ng-if="sessionExpired">
+          <i class="glyphicon glyphicon-exclamation-sign"></i>
+          <span translate="AUTH.SESSION_EXPIRED">Your session has expired. Please sign in again.</span>
+        </div>
+
+        <div class="alert alert-danger" ng-if="errorMessage">
+          <i class="glyphicon glyphicon-remove-sign"></i> {{ errorMessage }}
+        </div>
+
+        <form id="loginForm" name="loginForm" ng-submit="login()" novalidate>
+          <div class="form-group" ng-class="{'has-error': loginForm.username.$invalid && loginForm.username.$dirty}">
+            <label for="username" translate="AUTH.USERNAME">Username</label>
+            <input type="text"
+                   id="username"
+                   name="username"
+                   class="form-control"
+                   ng-model="credentials.username"
+                   required
+                   acip-auto-focus
+                   autocomplete="username"
+                   placeholder="Enter your username">
+          </div>
+
+          <div class="form-group" ng-class="{'has-error': loginForm.password.$invalid && loginForm.password.$dirty}">
+            <label for="password" translate="AUTH.PASSWORD">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   class="form-control"
+                   ng-model="credentials.password"
+                   required
+                   autocomplete="current-password"
+                   placeholder="Enter your password">
+          </div>
+
+          <div class="checkbox">
+            <label>
+              <input type="checkbox" ng-model="credentials.rememberMe">
+              <span translate="AUTH.REMEMBER_ME">Remember me</span>
+            </label>
+          </div>
+
+          <button type="submit"
+                  class="btn btn-primary btn-block btn-lg"
+                  ng-disabled="isSubmitting || loginForm.$invalid">
+            <i class="glyphicon glyphicon-log-in" ng-if="!isSubmitting"></i>
+            <i class="glyphicon glyphicon-refresh acip-spin" ng-if="isSubmitting"></i>
+            <span translate="AUTH.SIGN_IN">Sign In</span>
+          </button>
+        </form>
+
+        <p class="text-center acip-forgot-password">
+          <a href ng-click="goToForgotPassword()" translate="AUTH.FORGOT_PASSWORD">Forgot your password?</a>
+        </p>
+      </div>
+
+      <div class="panel-footer text-center text-muted">
+        <small>&copy; Apex Commercial Insurance &bull; v1.0.0</small>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+{
+  "COMMON": {
+    "LOADING": "Loading...",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "DELETE": "Delete",
+    "EDIT": "Edit",
+    "SEARCH": "Search",
+    "BACK": "Back",
+    "CONFIRM": "Confirm",
+    "YES": "Yes",
+    "NO": "No",
+    "ACTIONS": "Actions",
+    "NO_RESULTS": "No results found.",
+    "ERROR_GENERIC": "An unexpected error occurred. Please try again."
+  },
+  "AUTH": {
+    "SIGN_IN": "Sign In",
+    "SIGN_OUT": "Sign Out",
+    "SIGN_IN_SUBTITLE": "Apex Commercial Insurance Platform",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "REMEMBER_ME": "Remember me",
+    "FORGOT_PASSWORD": "Forgot your password?",
+    "RESET_PASSWORD": "Reset Password",
+    "SESSION_EXPIRED": "Your session has expired. Please sign in again.",
+    "MFA_TITLE": "Multi-Factor Authentication",
+    "MFA_CODE": "Verification Code",
+    "MFA_SUBMIT": "Verify"
+  },
+  "NAV": {
+    "DASHBOARD": "Dashboard",
+    "OPERATIONS": "Operations",
+    "SUPPORT": "Support",
+    "ADMIN": "Administration",
+    "CUSTOMERS": "Customers",
+    "BROKERS": "Brokers",
+    "POLICIES": "Policies",
+    "UNDERWRITING": "Underwriting",
+    "CLAIMS": "Claims",
+    "BILLING": "Billing",
+    "DOCUMENTS": "Documents",
+    "WORKFLOW": "Workflow",
+    "REPORTS": "Reports",
+    "AUDIT": "Audit",
+    "NOTIFICATIONS": "Notifications",
+    "SEARCH": "Search"
+  },
+  "DASHBOARD": {
+    "TITLE": "Dashboard",
+    "EXECUTIVE": "Executive Dashboard",
+    "UNDERWRITER": "Underwriter Dashboard",
+    "CLAIMS": "Claims Dashboard",
+    "BROKER": "Broker Dashboard",
+    "WORK_QUEUE": "Work Queue",
+    "REFRESH": "Refresh",
+    "RECENT_ACTIVITY": "Recent Activity"
+  },
+  "POLICY": {
+    "STATUS_ACTIVE": "Active",
+    "STATUS_PENDING": "Pending",
+    "STATUS_EXPIRED": "Expired",
+    "STATUS_CANCELLED": "Cancelled"
+  },
+  "CLAIM": {
+    "STATUS_OPEN": "Open",
+    "STATUS_CLOSED": "Closed",
+    "FNOL": "First Notice of Loss"
+  },
+  "VALIDATION": {
+    "REQUIRED": "This field is required.",
+    "EMAIL": "Please enter a valid email address.",
+    "MIN_LENGTH": "Minimum length is {{min}} characters."
+  }
+}

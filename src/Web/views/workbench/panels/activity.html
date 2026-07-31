@@ -1,0 +1,27 @@
+<div class="acip-wb-activity">
+  <div class="clearfix" style="margin-bottom:12px;">
+    <h3 class="pull-left" style="margin:0;">Activity</h3>
+    <div class="btn-group btn-group-sm pull-right">
+      <button type="button" class="btn btn-default"
+              ng-repeat="cat in vm.activityCategories"
+              ng-class="{ active: vm.ctx.activityCategory === cat }"
+              ng-click="vm.setActivityCategory(cat)">{{ cat }}</button>
+    </div>
+  </div>
+
+  <div class="text-muted" ng-if="!vm.ctx.activity">Loading activity…</div>
+  <div class="alert alert-info" ng-if="vm.ctx.activity && !vm.ctx.activity.items.length">
+    No activity events for this filter.
+  </div>
+
+  <ul class="list-unstyled acip-wb-activity-list" ng-if="vm.ctx.activity && vm.ctx.activity.items.length">
+    <li ng-repeat="ev in vm.ctx.activity.items" class="acip-wb-activity-item">
+      <div class="acip-wb-activity-meta">
+        <span class="label label-default">{{ ev.category || 'Status' }}</span>
+        <span class="text-muted">{{ ev.occurredDate | date:'medium' }}</span>
+        <span class="text-muted" ng-if="ev.actorName"> · {{ ev.actorName }}</span>
+      </div>
+      <div class="acip-wb-activity-summary">{{ ev.summary }}</div>
+    </li>
+  </ul>
+</div>

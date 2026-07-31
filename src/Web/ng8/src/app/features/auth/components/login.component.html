@@ -1,0 +1,46 @@
+<div class="acip-login-page">
+  <div class="acip-login-container">
+    <div class="panel panel-default acip-login-panel">
+      <div class="panel-heading text-center">
+        <h2 class="acip-login-title"><span class="acip-logo-lg">ACIP</span></h2>
+        <p class="text-muted">Apex Commercial Insurance Platform</p>
+        <span class="label label-info" style="margin-top:6px;display:inline-block;">Angular 8 · ngUpgrade</span>
+      </div>
+      <div class="panel-body">
+        <div class="alert alert-warning" *ngIf="sessionExpired">
+          <i class="glyphicon glyphicon-exclamation-sign"></i>
+          Your session has expired. Please sign in again.
+        </div>
+        <div class="alert alert-danger" *ngIf="errorMessage">
+          <i class="glyphicon glyphicon-remove-sign"></i> {{ errorMessage }}
+        </div>
+        <form [formGroup]="form" (ngSubmit)="login()" novalidate id="loginForm">
+          <div class="form-group" [class.has-error]="form.get('username').invalid && form.get('username').dirty">
+            <label for="username">Username</label>
+            <input type="text" id="username" class="form-control" formControlName="username"
+                   autocomplete="username" placeholder="Enter your username" autofocus>
+          </div>
+          <div class="form-group" [class.has-error]="form.get('password').invalid && form.get('password').dirty">
+            <label for="password">Password</label>
+            <input type="password" id="password" class="form-control" formControlName="password"
+                   autocomplete="current-password" placeholder="Enter your password">
+          </div>
+          <div class="checkbox">
+            <label><input type="checkbox" formControlName="rememberMe"> Remember me</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg"
+                  [disabled]="isSubmitting || form.invalid">
+            <i class="glyphicon" [ngClass]="isSubmitting ? 'glyphicon-refresh acip-spin' : 'glyphicon-log-in'"></i>
+            Sign In
+          </button>
+        </form>
+        <p class="text-center acip-forgot-password">
+          <a href="javascript:void(0)" (click)="goToForgotPassword()">Forgot your password?</a>
+        </p>
+      </div>
+      <div class="panel-footer text-center text-muted">
+        <small>&copy; Apex Commercial Insurance &bull; v1.0.0 (hybrid)</small>
+      </div>
+    </div>
+  </div>
+</div>

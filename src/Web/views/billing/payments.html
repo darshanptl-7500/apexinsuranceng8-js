@@ -1,0 +1,167 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-credit-card"></i> Payment History</h1>
+    <p class="text-muted">
+      Premium payments from LocalDB (`dbo.Payments`), with invoice allocations when present.
+    </p>
+    <button type="button" class="btn btn-success pull-right" ng-click="vm.toggleRecordForm()" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-plus"></i> Record payment
+    </button>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.goInvoices()" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-list-alt"></i> Invoices
+    </button>
+    <button type="button" class="btn btn-warning pull-right" ui-sref="app.billing.aging">
+      <i class="glyphicon glyphicon-time"></i> AR Aging
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading payments…
+  </div>
+
+  <div class="panel panel-default" ng-if="vm.showRecordForm">
+    <div class="panel-heading"><h3 class="panel-title">Record payment</h3></div>
+    <div class="panel-body">
+      <form class="form-horizontal" name="recPayForm" ng-submit="vm.recordPayment()" novalidate>
+        <div class="form-group">
+          <label class="col-sm-2 control-label">Invoice</label>
+          <div class="col-sm-6">
+            <select class="form-control" ng-model="vm.recordForm.invoiceId" ng-change="vm.onInvoicePicked()" required>
+              <option value="">Select open invoice…</option>
+              <option ng-repeat="inv in vm.openInvoices" value="{{inv.id}}">
+                {{ inv.invoiceNumber }} — {{ inv.customerName }} (bal {{ inv.balanceDue | currency }})
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="col-sm-2 control-label">Amount</label>
+          <div class="col-sm-3">
+            <input type="number" class="form-control" min="0.01" step="0.01"
+                   ng-model="vm.recordForm.paymentAmount" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="col-sm-2 control-label">Method</label>
+          <div class="col-sm-3">
+            <select class="form-control" ng-model="vm.recordForm.paymentMethodCode"
+                    ng-options="m for m in vm.paymentMethods"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="col-sm-2 control-label">Date</label>
+          <div class="col-sm-3">
+            <input type="date" class="form-control" ng-model="vm.recordForm.paymentDate" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="col-sm-2 control-label">Reference</label>
+          <div class="col-sm-4">
+            <input type="text" class="form-control" ng-model="vm.recordForm.referenceNumber" maxlength="50" />
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="col-sm-offset-2 col-sm-6">
+            <button type="submit" class="btn btn-success" ng-disabled="vm.isSaving || !recPayForm.$valid">Save payment</button>
+            <button type="button" class="btn btn-link" ng-click="vm.toggleRecordForm()">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ (vm.stats.totalPayments || vm.total || 0) | number }}</div><div class="stat-label">Total</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-success">{{ (vm.stats.posted || 0) | number }}</div><div class="stat-label">Posted / cleared</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-warning">{{ (vm.stats.pending || 0) | number }}</div><div class="stat-label">Pending</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ (vm.stats.totalAmount || 0) | currency }}</div><div class="stat-label">Total amount</div></div></div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Payments <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <input type="date" class="form-control input-sm" style="width:140px;display:inline-block;margin-right:6px;"
+                 ng-model="vm.fromDate" ng-change="vm.applyFilters()" title="From date" />
+          <input type="date" class="form-control input-sm" style="width:140px;display:inline-block;margin-right:6px;"
+                 ng-model="vm.toDate" ng-change="vm.applyFilters()" title="To date" />
+          <select class="form-control input-sm" style="width:140px;display:inline-block;"
+                  ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All statuses</option>
+            <option ng-repeat="s in vm.statusOptions" value="{{s}}">{{s}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:480px;">
+          <input type="text" class="form-control" placeholder="Search payment #, customer, invoice, reference…"
+                 ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn">
+            <button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button>
+          </span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover">
+            <thead>
+              <tr>
+                <th>Payment</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Method</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Invoice</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="row in vm.items">
+                <td>
+                  {{ row.paymentNumber }}
+                  <div class="text-muted small" ng-if="row.referenceNumber">Ref: {{ row.referenceNumber }}</div>
+                </td>
+                <td>{{ row.paymentDate | date:'MM/dd/yyyy' }}</td>
+                <td>
+                  <a href="" ng-click="vm.openCustomer(row)">{{ row.customerName }}</a>
+                  <div class="text-muted small">{{ row.customerNumber }}</div>
+                </td>
+                <td>{{ row.paymentMethod }}</td>
+                <td>{{ row.paymentAmount | currency }}</td>
+                <td>
+                  <span class="label"
+                        ng-class="{
+                          'label-success': row.status === 'Posted' || row.status === 'Cleared' || row.status === 'Applied' || row.status === 'Completed',
+                          'label-warning': row.status === 'Pending' || row.status === 'Received' || row.status === 'Processing',
+                          'label-danger': row.status === 'Void' || row.status === 'Voided' || row.status === 'Failed',
+                          'label-default': row.status !== 'Posted' && row.status !== 'Cleared' && row.status !== 'Applied' && row.status !== 'Completed' && row.status !== 'Pending' && row.status !== 'Received' && row.status !== 'Processing' && row.status !== 'Void' && row.status !== 'Voided' && row.status !== 'Failed'
+                        }">{{ row.status }}</span>
+                </td>
+                <td>
+                  <a href="" ng-if="row.invoiceId" ng-click="vm.openInvoice(row)">{{ row.invoiceNumber || ('#' + row.invoiceId) }}</a>
+                  <span ng-if="!row.invoiceId" class="text-muted">—</span>
+                  <span class="text-muted small" ng-if="row.allocationCount > 1"> (+{{ row.allocationCount - 1 }})</span>
+                </td>
+                <td class="text-right">
+                  <button type="button" class="btn btn-xs btn-default" ng-if="row.invoiceId" ng-click="vm.openInvoice(row)">Open invoice</button>
+                </td>
+              </tr>
+              <tr ng-if="!vm.items.length">
+                <td colspan="8" class="text-center text-muted">No payments match the current filters.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+    </div>
+  </div>
+</div>

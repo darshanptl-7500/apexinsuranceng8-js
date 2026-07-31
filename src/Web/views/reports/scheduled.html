@@ -1,0 +1,157 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-time"></i> Scheduled Reports</h1>
+    <p class="text-muted">
+      Schedule metadata in <code>app.ScheduledReports</code>. Run opens the catalog viewer (no background job).
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" ng-click="vm.toggleForm()" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-plus"></i> {{ vm.showForm ? 'Cancel' : 'New Schedule' }}
+    </button>
+    <button type="button" class="btn btn-info pull-right" ng-click="vm.goCatalog()">
+      <i class="glyphicon glyphicon-list-alt"></i> Catalog
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+
+  <div class="panel panel-default" ng-if="vm.showForm">
+    <div class="panel-heading"><h3 class="panel-title">New schedule</h3></div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-control" ng-model="vm.form.name" placeholder="e.g. Weekly AR aging" />
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Report</label>
+            <select class="form-control" ng-model="vm.form.reportId" ng-change="vm.onReportPicked()"
+                    ng-options="c.id as c.name for c in vm.catalog"></select>
+          </div>
+        </div>
+        <div class="col-sm-2">
+          <div class="form-group">
+            <label>Frequency</label>
+            <select class="form-control" ng-model="vm.form.frequency"
+                    ng-options="f for f in vm.frequencyOptions"></select>
+          </div>
+        </div>
+        <div class="col-sm-2">
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <div class="checkbox">
+              <label><input type="checkbox" ng-model="vm.form.isActive" /> Active</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Recipients</label>
+        <input type="text" class="form-control" ng-model="vm.form.recipients"
+               placeholder="email@domain; another@domain" />
+      </div>
+      <button type="button" class="btn btn-success" ng-click="vm.save()" ng-disabled="vm.saving">Save</button>
+    </div>
+  </div>
+
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading schedules…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.totalSchedules || vm.total || 0) | number }}</div>
+          <div class="stat-label">Schedules</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (vm.stats.active || 0) | number }}</div>
+          <div class="stat-label">Active</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-muted">{{ (vm.stats.paused || 0) | number }}</div>
+          <div class="stat-label">Paused</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Schedules <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:130px;display:inline-block;margin-right:6px;"
+                  ng-model="vm.frequencyFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All frequencies</option>
+            <option ng-repeat="f in vm.frequencyOptions" value="{{f}}">{{f}}</option>
+          </select>
+          <select class="form-control input-sm" style="width:120px;display:inline-block;"
+                  ng-model="vm.activeFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All status</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control" placeholder="Search name, report, recipients…"
+                 ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+        </div>
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Report</th>
+              <th>Frequency</th>
+              <th>Next run</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="row in vm.items">
+              <td>
+                <a href="" ng-click="vm.run(row)">{{ row.name }}</a>
+                <div class="text-muted small" ng-if="row.recipients">{{ row.recipients }}</div>
+              </td>
+              <td>{{ row.reportName }}</td>
+              <td><span class="label label-default">{{ row.frequency }}</span></td>
+              <td>{{ row.nextRunDate ? (row.nextRunDate | date:'MM/dd/yyyy') : '—' }}</td>
+              <td>
+                <span class="label" ng-class="row.isActive ? 'label-success' : 'label-warning'">
+                  {{ row.isActive ? 'Active' : 'Paused' }}
+                </span>
+              </td>
+              <td class="text-right" style="white-space:nowrap;">
+                <button type="button" class="btn btn-primary btn-xs" ng-click="vm.run(row)">Run</button>
+                <button type="button" class="btn btn-default btn-xs" ng-click="vm.toggleActive(row)"
+                        ng-disabled="vm.busyId === row.id">
+                  {{ row.isActive ? 'Pause' : 'Resume' }}
+                </button>
+                <button type="button" class="btn btn-danger btn-xs" ng-click="vm.remove(row)"
+                        ng-disabled="vm.busyId === row.id">Delete</button>
+              </td>
+            </tr>
+            <tr ng-if="!vm.items.length">
+              <td colspan="6" class="text-muted">No schedules. Run seed <code>14_scheduled_reports_sample.sql</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+    </div>
+  </div>
+</div>

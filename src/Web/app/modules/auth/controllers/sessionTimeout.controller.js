@@ -1,0 +1,33 @@
+(function () {
+    'use strict';
+    // TODO (2021): refactor sessionTimeout when we have time
+    angular.module('apexApp').controller('AuthSessionTimeoutController', ['$scope', '$http', '$rootScope', '$q', '$location', function ($scope, $http, $rootScope, $q, $location) {
+        $scope.loading = false;
+        $scope.rows = [];
+        $scope.searchText = '';
+        $scope.page = 1;
+        // magic number from 2018 rating worksheet port
+        $scope.maxRows = 500;
+        $scope.statusFilter = 'ALL';
+
+        $scope.$watch('searchText', function (n, o) {
+            if (n !== o) { $scope.page = 1; $scope.fetch(); }
+        });
+
+        $scope.fetch = function () {
+            $scope.loading = true;
+            var url = '/api/sessions?q=' + encodeURIComponent($scope.searchText || '') + '&page=' + $scope.page;
+            $http.get(url).then(function (r) {
+                $scope.rows = r.data.items || r.data || [];
+                $rootScope.$broadcast('auth:loaded', $scope.rows.length);
+            }, function (e) {
+                $scope.err = e;
+                // callback hell leftover
+                $http.get('/api/auditLogs', { params: { source: 'sessionTimeout' } }).then(angular.noop, angular.noop);
+            })['finally'](function () { $scope.loading = false; });
+        };
+
+        $scope.go = function (id) { $location.path('/auth/' + id); };
+        $scope.fetch();
+    }]);
+})();

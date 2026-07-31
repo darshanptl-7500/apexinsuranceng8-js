@@ -1,0 +1,75 @@
+<div class="acip-workspace-home">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-th-large"></i>
+      My Workspace
+    </h1>
+    <p class="text-muted">
+      Recents and favorites for the Unified Workbench. Activity timeline and quick actions live on each record shell.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="panel panel-default">
+        <div class="panel-heading clearfix">
+          <strong>Favorites</strong>
+        </div>
+        <div class="panel-body" ng-if="!vm.favorites.length">
+          <p class="text-muted">Star a record in the workbench header to pin it here.</p>
+        </div>
+        <table class="table table-hover" ng-if="vm.favorites.length">
+          <tbody>
+            <tr ng-repeat="item in vm.favorites" style="cursor:pointer;" ng-click="vm.open(item)">
+              <td class="text-capitalize">{{ item.entityType }}</td>
+              <td>
+                <strong>{{ item.title }}</strong>
+                <div class="text-muted small" ng-if="item.subtitle">{{ item.subtitle }}</div>
+              </td>
+              <td class="text-right">
+                <button type="button" class="btn btn-xs btn-link" ng-click="vm.removeFavorite(item, $event)">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="panel panel-default">
+        <div class="panel-heading clearfix">
+          <strong>Recent items</strong>
+          <button type="button" class="btn btn-xs btn-link pull-right" ng-click="vm.clearRecents()"
+                  ng-if="vm.recents.length">Clear</button>
+        </div>
+        <div class="panel-body" ng-if="!vm.recents.length">
+          <p class="text-muted">Open a customer, policy, claim, or submission to build your recent list.</p>
+        </div>
+        <table class="table table-hover" ng-if="vm.recents.length">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Record</th>
+              <th>Opened</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="item in vm.recents" style="cursor:pointer;" ng-click="vm.open(item)">
+              <td class="text-capitalize">{{ item.entityType }}</td>
+              <td>
+                <strong>{{ item.title }}</strong>
+                <div class="text-muted small" ng-if="item.subtitle">{{ item.subtitle }}</div>
+              </td>
+              <td class="text-muted">{{ item.openedAt | date:'short' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

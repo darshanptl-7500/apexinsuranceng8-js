@@ -1,0 +1,47 @@
+<div class="acip-policy-endorse">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-edit"></i> Mid-Term Adjustment</h1>
+    <p class="text-muted" ng-if="vm.policy">{{ vm.policy.policyNumber }} — {{ vm.policy.customerName }}</p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to policy
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading"><i class="glyphicon glyphicon-refresh gly-spin"></i> Loading…</div>
+
+  <form class="panel panel-default" ng-if="!vm.isLoading && vm.policy" ng-submit="vm.submit()" novalidate>
+    <div class="panel-heading"><h3 class="panel-title">Endorsement details</h3></div>
+    <div class="panel-body">
+      <div class="form-group">
+        <label>Description <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="3" ng-model="vm.form.description" required
+                  placeholder="Describe the mid-term change…"></textarea>
+      </div>
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Effective date</label>
+            <input type="date" class="form-control" ng-model="vm.form.effectiveDate" />
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Premium change (+/-)</label>
+            <div class="input-group">
+              <span class="input-group-addon">$</span>
+              <input type="number" class="form-control" step="100" ng-model="vm.form.premiumChange" />
+            </div>
+            <p class="help-block">Current written: {{ vm.policy.writtenPremium | currency }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-footer clearfix">
+      <button type="button" class="btn btn-default" ng-click="vm.back()">Cancel</button>
+      <button type="submit" class="btn btn-primary pull-right" ng-disabled="vm.isSubmitting">
+        {{ vm.isSubmitting ? 'Saving…' : 'Issue endorsement' }}
+      </button>
+    </div>
+  </form>
+</div>

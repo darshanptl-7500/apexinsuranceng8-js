@@ -1,0 +1,278 @@
+<div class="acip-module-detail">
+  <div class="page-header clearfix">
+    <button type="button" class="btn btn-default btn-sm pull-left" ng-click="vm.back()" style="margin-right:12px;">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back
+    </button>
+    <h1><i class="glyphicon glyphicon-user"></i> Customer Detail</h1>
+    <p class="text-muted" ng-if="vm.customer">
+      {{ vm.customer.customerNumber }}
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading customer…
+  </div>
+
+  <div ng-if="!vm.isLoading && vm.customer">
+    <div class="row" style="margin-bottom:16px;">
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ vm.customer.policyCount | number }}</div><div class="stat-label">Policies</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ vm.customer.claimCount | number }}</div><div class="stat-label">Claims</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ vm.customer.submissionCount | number }}</div><div class="stat-label">Submissions</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ vm.customer.annualRevenue | currency }}</div><div class="stat-label">Annual revenue</div></div></div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">
+          {{ vm.customer.legalName }}
+          <span class="label"
+                ng-class="{
+                  'label-success': vm.customer.status === 'Active',
+                  'label-warning': vm.customer.status === 'Prospect',
+                  'label-danger': vm.customer.status === 'Suspended',
+                  'label-default': vm.customer.status !== 'Active' && vm.customer.status !== 'Prospect' && vm.customer.status !== 'Suspended'
+                }"
+                style="margin-left:8px;">{{ vm.customer.status }}</span>
+          <span class="label label-default" style="margin-left:4px;">{{ vm.customer.customerType }}</span>
+        </h3>
+        <div class="pull-right btn-group">
+          <button type="button" class="btn btn-xs btn-primary" ng-click="vm.toggleEdit()">Edit</button>
+          <button type="button" class="btn btn-xs btn-default" ng-click="vm.toggleNote()">Add note</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form class="well well-sm" ng-if="vm.showEdit" ng-submit="vm.save()">
+          <strong>Edit customer</strong>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label class="small">Legal name</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.legalName" required />
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label class="small">DBA</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.dbaName" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Type</label>
+                <select class="form-control input-sm" ng-model="vm.editForm.customerTypeCode"
+                        ng-options="t for t in vm.customerTypes"></select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Status</label>
+                <select class="form-control input-sm" ng-model="vm.editForm.statusCode"
+                        ng-options="s for s in vm.statuses"></select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Industry</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.industryCode" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">NAICS</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.naicsCode" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Tax ID</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.taxId" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Annual revenue</label>
+                <input type="number" class="form-control input-sm" min="0" step="1000" ng-model="vm.editForm.annualRevenue" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Employees</label>
+                <input type="number" class="form-control input-sm" min="0" ng-model="vm.editForm.employeeCount" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Primary broker id</label>
+                <input type="number" class="form-control input-sm" min="1" ng-model="vm.editForm.primaryBrokerId" />
+              </div>
+            </div>
+          </div>
+          <div class="text-right">
+            <button type="button" class="btn btn-default btn-sm" ng-click="vm.toggleEdit()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" ng-disabled="vm.isSaving">Save</button>
+          </div>
+        </form>
+
+        <form class="well well-sm" ng-if="vm.showNote" ng-submit="vm.addNote()">
+          <strong>Add note</strong>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-sm-3">
+              <select class="form-control input-sm" ng-model="vm.noteForm.noteTypeCode"
+                      ng-options="t for t in vm.noteTypes"></select>
+            </div>
+            <div class="col-sm-7">
+              <input type="text" class="form-control input-sm" ng-model="vm.noteForm.noteText" placeholder="Note text" required />
+            </div>
+            <div class="col-sm-2">
+              <label class="checkbox-inline" style="margin-top:6px;">
+                <input type="checkbox" ng-model="vm.noteForm.isPinned" /> Pin
+              </label>
+            </div>
+          </div>
+          <div class="text-right" style="margin-top:8px;">
+            <button type="button" class="btn btn-default btn-sm" ng-click="vm.toggleNote()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" ng-disabled="vm.isSaving">Save note</button>
+          </div>
+        </form>
+
+        <div class="row" ng-if="!vm.showEdit">
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Number</dt><dd>{{ vm.customer.customerNumber }}</dd>
+              <dt>DBA</dt><dd>{{ vm.customer.dbaName || '—' }}</dd>
+              <dt>Tax ID</dt><dd>{{ vm.customer.taxId || '—' }}</dd>
+              <dt>Industry</dt><dd>{{ vm.customer.industryCode || '—' }}</dd>
+              <dt>NAICS / SIC</dt>
+              <dd>{{ vm.customer.naicsCode || '—' }} / {{ vm.customer.sicCode || '—' }}</dd>
+            </dl>
+          </div>
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Broker</dt>
+              <dd>
+                <a href ng-if="vm.customer.primaryBrokerId" ng-click="vm.openBroker()">{{ vm.customer.brokerName }}</a>
+                <span ng-if="!vm.customer.primaryBrokerId">{{ vm.customer.brokerName }}</span>
+                <span class="text-muted" ng-if="vm.customer.brokerCode && vm.customer.brokerCode !== '—'">
+                  ({{ vm.customer.brokerCode }})
+                </span>
+              </dd>
+              <dt>Underwriter</dt><dd>{{ vm.customer.underwriterName }}</dd>
+              <dt>Employees</dt><dd>{{ vm.customer.employeeCount != null ? (vm.customer.employeeCount | number) : '—' }}</dd>
+              <dt>Years in business</dt><dd>{{ vm.customer.yearsInBusiness != null ? vm.customer.yearsInBusiness : '—' }}</dd>
+              <dt>Credit</dt><dd>{{ vm.customer.creditRating || '—' }}</dd>
+              <dt>Created</dt><dd>{{ vm.customer.createdDate | date:'MM/dd/yyyy' }}</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Addresses <span class="badge">{{ vm.addresses.length }}</span></h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-striped">
+              <thead><tr><th>Type</th><th>Address</th><th>Primary</th></tr></thead>
+              <tbody>
+                <tr ng-repeat="a in vm.addresses">
+                  <td>{{ a.addressType }}</td>
+                  <td>
+                    {{ a.line1 }}<span ng-if="a.line2">, {{ a.line2 }}</span><br />
+                    <span class="text-muted">{{ a.city }}, {{ a.stateCode }} {{ a.postalCode }}</span>
+                  </td>
+                  <td>{{ a.isPrimary ? 'Yes' : '—' }}</td>
+                </tr>
+                <tr ng-if="!vm.addresses.length"><td colspan="3" class="text-muted">No addresses.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Contacts <span class="badge">{{ vm.contacts.length }}</span></h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-striped">
+              <thead><tr><th>Name</th><th>Type</th><th>Email / Phone</th></tr></thead>
+              <tbody>
+                <tr ng-repeat="c in vm.contacts">
+                  <td>
+                    {{ c.firstName }} {{ c.lastName }}
+                    <span class="label label-info" ng-if="c.isPrimary">Primary</span>
+                    <div class="text-muted small" ng-if="c.title">{{ c.title }}</div>
+                  </td>
+                  <td>{{ c.contactType }}</td>
+                  <td>
+                    {{ c.email || '—' }}<br />
+                    <span class="text-muted">{{ c.phone || c.mobilePhone || '—' }}</span>
+                  </td>
+                </tr>
+                <tr ng-if="!vm.contacts.length"><td colspan="3" class="text-muted">No contacts.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Policies <span class="badge">{{ vm.policies.length }}</span></h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-striped table-hover">
+              <thead><tr><th>Policy</th><th>Product</th><th>Status</th><th>Premium</th><th></th></tr></thead>
+              <tbody>
+                <tr ng-repeat="p in vm.policies">
+                  <td>
+                    <a href ng-click="vm.openPolicy(p.id)">{{ p.policyNumber }}</a>
+                    <div class="text-muted small">{{ p.effectiveDate | date:'MM/dd/yyyy' }} – {{ p.expirationDate | date:'MM/dd/yyyy' }}</div>
+                  </td>
+                  <td>{{ p.productName }} <span class="text-muted">({{ p.productCode }})</span></td>
+                  <td>{{ p.status }}</td>
+                  <td>{{ p.writtenPremium | currency }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn btn-xs btn-default" ng-click="vm.openPolicy(p.id)">Open</button>
+                  </td>
+                </tr>
+                <tr ng-if="!vm.policies.length"><td colspan="5" class="text-muted">No policies.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Notes <span class="badge">{{ vm.notes.length }}</span></h3></div>
+          <div class="table-responsive">
+            <table class="table table-condensed table-striped">
+              <thead><tr><th>Type</th><th>Note</th><th>Date</th></tr></thead>
+              <tbody>
+                <tr ng-repeat="n in vm.notes">
+                  <td>
+                    {{ n.noteType }}
+                    <span class="glyphicon glyphicon-pushpin" ng-if="n.isPinned" title="Pinned"></span>
+                  </td>
+                  <td style="max-width:220px;word-break:break-word;">{{ n.noteText }}</td>
+                  <td>{{ n.createdDate | date:'MM/dd/yyyy' }}</td>
+                </tr>
+                <tr ng-if="!vm.notes.length"><td colspan="3" class="text-muted">No notes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

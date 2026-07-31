@@ -1,0 +1,23 @@
+<div class="acip-login-page">
+  <div class="acip-login-container">
+    <div class="panel panel-default acip-login-panel">
+      <div class="panel-heading text-center"><h3>Multi-Factor Authentication</h3></div>
+      <div class="panel-body">
+        <p class="text-muted">Enter the 6-digit code from your authenticator app.</p>
+        <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="form-group">
+            <label>Verification code</label>
+            <input type="text" class="form-control" formControlName="code" maxlength="6" autofocus>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" [disabled]="isSubmitting || form.invalid">
+            Verify
+          </button>
+        </form>
+        <p class="text-center" style="margin-top:16px;">
+          <a href="javascript:void(0)" (click)="backToLogin()">Back to sign in</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

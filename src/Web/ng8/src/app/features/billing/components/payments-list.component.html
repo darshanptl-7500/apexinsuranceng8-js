@@ -1,0 +1,18 @@
+<div>
+  <div class="page-header"><h1>Payments <span class="label label-info">Angular 8</span></h1></div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <table class="table table-striped" *ngIf="!isLoading && items.length">
+    <thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let row of items">
+        <td>{{ row.date || row.paymentDate }}</td>
+        <td>{{ row.customerName }}</td>
+        <td>{{ row.amount | currency }}</td>
+        <td>{{ row.method }}</td>
+        <td>{{ row.reference || row.number }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="text-muted" *ngIf="!isLoading && !items.length">No payments found.</p>
+</div>

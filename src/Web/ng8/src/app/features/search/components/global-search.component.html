@@ -1,0 +1,20 @@
+<div>
+  <div class="page-header"><h1>Global Search <span class="label label-info">Angular 8</span></h1></div>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="form-inline" style="margin-bottom:16px;">
+    <input class="form-control" style="width:360px;" formControlName="q" placeholder="Search customers, policies, claims…">
+    <button class="btn btn-primary" type="submit" [disabled]="isLoading">Search</button>
+  </form>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <table class="table table-striped" *ngIf="!isLoading && results.length">
+    <thead><tr><th>Type</th><th>Reference</th><th>Title</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of results" (click)="open(r)" style="cursor:pointer;">
+        <td>{{ r.entityType || r.type }}</td>
+        <td>{{ r.number || r.code || r.id }}</td>
+        <td>{{ r.title || r.name }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="text-muted" *ngIf="searched && !isLoading && !results.length">No results.</p>
+</div>

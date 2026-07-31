@@ -1,0 +1,87 @@
+<div class="acip-task-create">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-plus"></i>
+      New Task
+    </h1>
+    <p class="text-muted">Create a work queue / workflow task with priority, due date, and optional assignee.</p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to Work Queue
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+
+  <form name="taskForm" class="panel panel-default" ng-submit="vm.submit()" novalidate>
+    <div class="panel-heading">
+      <h3 class="panel-title">Task details</h3>
+    </div>
+    <div class="panel-body">
+      <div class="form-group">
+        <label>Task name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" ng-model="vm.form.taskName"
+               placeholder="e.g. Follow up on claim documents" maxlength="200" required />
+      </div>
+
+      <div class="row">
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Priority</label>
+            <select class="form-control" ng-model="vm.form.priorityCode"
+                    ng-options="p for p in vm.priorities"></select>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Due date / time</label>
+            <input type="datetime-local" class="form-control" ng-model="vm.form.dueDate" />
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Assignee</label>
+            <select class="form-control" ng-model="vm.form.assignedToUserId"
+                    ng-disabled="vm.isLoadingAssignees">
+              <option value="">Unassigned</option>
+              <option ng-repeat="u in vm.assignees" value="{{ u.id }}">
+                {{ u.displayName }}{{ u.department ? ' — ' + u.department : '' }}
+              </option>
+            </select>
+            <p class="help-block" ng-if="vm.isLoadingAssignees">Loading users…</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Related entity type</label>
+            <select class="form-control" ng-model="vm.form.entityType"
+                    ng-options="t for t in vm.entityTypes"></select>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Related entity id</label>
+            <input type="number" class="form-control" min="0" ng-model="vm.form.entityId"
+                   placeholder="Optional (e.g. claim or policy id)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea class="form-control" rows="3" ng-model="vm.form.notes"
+                  placeholder="Optional details (appended to the task name)" maxlength="500"></textarea>
+      </div>
+    </div>
+    <div class="panel-footer clearfix">
+      <button type="button" class="btn btn-default" ng-click="vm.back()" ng-disabled="vm.isSubmitting">Cancel</button>
+      <button type="submit" class="btn btn-primary pull-right" ng-disabled="vm.isSubmitting">
+        <i class="glyphicon glyphicon-ok"></i>
+        {{ vm.isSubmitting ? 'Creating…' : 'Create task' }}
+      </button>
+    </div>
+  </form>
+</div>

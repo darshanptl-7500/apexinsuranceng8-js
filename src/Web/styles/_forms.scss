@@ -1,0 +1,143 @@
+@import 'variables';
+
+// Form styles - Bootstrap 3 era overrides
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-control {
+  border-radius: $acip-border-radius;
+  box-shadow: none;
+  font-size: $acip-font-size-base;
+
+  &:focus {
+    border-color: $acip-secondary;
+    box-shadow: 0 0 0 2px rgba($acip-secondary, 0.2);
+  }
+}
+
+.has-error .form-control {
+  border-color: $acip-danger;
+
+  &:focus {
+    box-shadow: 0 0 0 2px rgba($acip-danger, 0.2);
+  }
+}
+
+.has-success .form-control {
+  border-color: $acip-success;
+}
+
+// Buttons
+.btn-primary {
+  background-color: $acip-primary;
+  border-color: $acip-primary-dark;
+
+  &:hover, &:focus {
+    background-color: $acip-primary-light;
+    border-color: $acip-primary;
+  }
+}
+
+.btn-accent {
+  background-color: $acip-accent;
+  border-color: darken($acip-accent, 10%);
+  color: $acip-primary-dark;
+
+  &:hover {
+    background-color: darken($acip-accent, 5%);
+    color: $acip-primary-dark;
+  }
+}
+
+// Panels
+.panel {
+  border-radius: $acip-border-radius;
+  box-shadow: $acip-box-shadow;
+
+  .panel-heading {
+    background-color: $acip-gray-100;
+    border-bottom: 1px solid $acip-gray-300;
+  }
+}
+
+.panel-primary {
+  border-color: $acip-primary;
+
+  > .panel-heading {
+    background-color: $acip-primary;
+    border-color: $acip-primary;
+    color: #fff;
+  }
+}
+
+// Tables - FIXME(2018-10): DataTables overrides should live here
+.acip-data-table {
+  font-size: $acip-font-size-base;
+
+  th {
+    background-color: $acip-gray-100;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle !important;
+  }
+}
+
+// Labels for status filters
+.label {
+  font-weight: 600;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+// Bare Bootstrap .label is white text; require a visible background when no variant is set
+span.label:not(.label-default):not(.label-primary):not(.label-success):not(.label-info):not(.label-warning):not(.label-danger) {
+  background-color: #777;
+  color: #fff;
+}
+
+// Input groups
+.input-group-addon {
+  background-color: $acip-gray-100;
+  border-color: $acip-gray-300;
+}
+
+// Required field indicator
+.acip-required::after {
+  content: ' *';
+  color: $acip-danger;
+}
+
+// Inline form helpers
+.acip-form-actions {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid $acip-gray-300;
+
+  .btn + .btn {
+    margin-left: 8px;
+  }
+}
+
+// Date picker directive styling
+input[acip-date-picker] {
+  &::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+// Search form in header
+.acip-global-search {
+  .form-control {
+    width: 280px;
+  }
+}
+
+// Checkbox styling
+.checkbox label {
+  font-weight: normal;
+}

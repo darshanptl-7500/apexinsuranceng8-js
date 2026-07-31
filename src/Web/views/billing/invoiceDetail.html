@@ -1,0 +1,224 @@
+<div class="acip-invoice-detail">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-usd"></i>
+      Invoice Detail
+    </h1>
+    <p class="text-muted">
+      Post → Send → record payments (Partial / Paid). Allocations update AR aging.
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to invoices
+    </button>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;" ng-click="vm.goPayments()">
+      Payments
+    </button>
+    <button type="button" class="btn btn-warning pull-right" style="margin-right:8px;" ng-click="vm.goAging()">
+      AR Aging
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading invoice…
+  </div>
+
+  <div ng-if="!vm.isLoading && vm.invoice">
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">
+          {{ vm.invoice.invoiceNumber }}
+          <span class="label"
+                ng-class="{
+                  'label-success': vm.invoice.status === 'Paid',
+                  'label-info': vm.invoice.status === 'Posted' || vm.invoice.status === 'Sent',
+                  'label-warning': vm.invoice.status === 'Open' || vm.invoice.status === 'Partial',
+                  'label-danger': vm.invoice.status === 'Overdue',
+                  'label-default': vm.invoice.status !== 'Paid' && vm.invoice.status !== 'Posted' && vm.invoice.status !== 'Sent' && vm.invoice.status !== 'Open' && vm.invoice.status !== 'Partial' && vm.invoice.status !== 'Overdue'
+                }"
+                style="margin-left:8px;">{{ vm.invoice.status }}</span>
+        </h3>
+        <div class="pull-right">
+          <button type="button" class="btn btn-sm btn-primary" ng-if="vm.canPost()"
+                  ng-click="vm.setStatus('Posted')" ng-disabled="vm.isSaving">Post</button>
+          <button type="button" class="btn btn-sm btn-info" ng-if="vm.canSend()"
+                  ng-click="vm.setStatus('Sent')" ng-disabled="vm.isSaving">Send</button>
+          <button type="button" class="btn btn-sm btn-danger" ng-if="vm.canMarkOverdue()"
+                  ng-click="vm.setStatus('Overdue')" ng-disabled="vm.isSaving">Mark overdue</button>
+          <button type="button" class="btn btn-sm btn-success" ng-if="vm.canRecordPayment()"
+                  ng-click="vm.togglePaymentForm()" ng-disabled="vm.isSaving">
+            {{ vm.showPaymentForm ? 'Cancel payment' : 'Record payment' }}
+          </button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Customer</dt>
+              <dd>{{ vm.invoice.customerName }} <span class="text-muted">({{ vm.invoice.customerNumber }})</span></dd>
+              <dt>Policy</dt>
+              <dd>{{ vm.invoice.policyNumber }}</dd>
+              <dt>Currency</dt>
+              <dd>{{ vm.invoice.currencyCode }}</dd>
+            </dl>
+          </div>
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Invoice Date</dt>
+              <dd>{{ vm.invoice.invoiceDate | date:'MM/dd/yyyy' }}</dd>
+              <dt>Due Date</dt>
+              <dd>{{ vm.invoice.dueDate | date:'MM/dd/yyyy' }}</dd>
+              <dt>Created</dt>
+              <dd>{{ vm.invoice.createdDate | date:'MM/dd/yyyy HH:mm' }}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div class="col-sm-3">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.invoice.subtotalAmount | currency }}</div>
+              <div class="stat-label">Subtotal</div>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.invoice.taxAmount | currency }}</div>
+              <div class="stat-label">Tax</div>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.invoice.totalAmount | currency }}</div>
+              <div class="stat-label">Total</div>
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="acip-stat-card">
+              <div class="stat-value text-warning">{{ vm.invoice.balanceDue | currency }}</div>
+              <div class="stat-label">Balance Due</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default" ng-if="vm.showPaymentForm">
+      <div class="panel-heading"><h3 class="panel-title">Record payment</h3></div>
+      <div class="panel-body">
+        <form name="payForm" ng-submit="vm.recordPayment()" novalidate class="form-horizontal">
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Amount</label>
+            <div class="col-sm-4">
+              <input type="number" class="form-control" min="0.01" step="0.01"
+                     ng-model="vm.paymentForm.paymentAmount" required />
+              <p class="help-block">Balance {{ vm.invoice.balanceDue | currency }}</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Method</label>
+            <div class="col-sm-4">
+              <select class="form-control" ng-model="vm.paymentForm.paymentMethodCode"
+                      ng-options="m for m in vm.paymentMethods"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Payment date</label>
+            <div class="col-sm-4">
+              <input type="date" class="form-control" ng-model="vm.paymentForm.paymentDate" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="col-sm-3 control-label">Reference</label>
+            <div class="col-sm-4">
+              <input type="text" class="form-control" ng-model="vm.paymentForm.referenceNumber"
+                     maxlength="50" placeholder="Optional check / ACH ref" />
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="col-sm-offset-3 col-sm-6">
+              <button type="submit" class="btn btn-success" ng-disabled="vm.isSaving || !payForm.$valid">
+                Save payment
+              </button>
+              <button type="button" class="btn btn-link" ng-click="vm.togglePaymentForm()">Cancel</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title">Line Items <span class="badge">{{ vm.lines.length }}</span></h3>
+      </div>
+      <div class="panel-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Description</th>
+              <th class="text-right">Qty</th>
+              <th class="text-right">Unit Price</th>
+              <th class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="line in vm.lines">
+              <td>{{ line.lineNumber }}</td>
+              <td>{{ line.lineType }}</td>
+              <td>{{ line.description }}</td>
+              <td class="text-right">{{ line.quantity | number:2 }}</td>
+              <td class="text-right">{{ line.unitPrice | currency }}</td>
+              <td class="text-right">{{ line.lineAmount | currency }}</td>
+            </tr>
+            <tr ng-if="!vm.lines.length">
+              <td colspan="6" class="text-center text-muted">No line items.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title">Allocated payments <span class="badge">{{ vm.payments.length }}</span></h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped table-condensed">
+          <thead>
+            <tr>
+              <th>Payment</th>
+              <th>Date</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th class="text-right">Allocated</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="p in vm.payments">
+              <td>
+                {{ p.paymentNumber }}
+                <div class="text-muted small" ng-if="p.referenceNumber">Ref: {{ p.referenceNumber }}</div>
+              </td>
+              <td>{{ p.paymentDate | date:'MM/dd/yyyy' }}</td>
+              <td>{{ p.paymentMethod }}</td>
+              <td>{{ p.status }}</td>
+              <td class="text-right">{{ p.allocatedAmount | currency }}</td>
+            </tr>
+            <tr ng-if="!vm.payments.length">
+              <td colspan="5" class="text-muted">No payments allocated yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

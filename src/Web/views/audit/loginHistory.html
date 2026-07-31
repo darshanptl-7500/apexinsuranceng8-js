@@ -1,0 +1,141 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-log-in"></i> Login History</h1>
+    <p class="text-muted">
+      Authentication attempts from <code>dbo.LoginHistory</code> with live outcome analytics.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <a class="btn btn-info pull-right" ui-sref="app.audit.log">
+      <i class="glyphicon glyphicon-eye-open"></i> Audit Log
+    </a>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading login history…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.totalEvents || vm.total || 0) | number }}</div>
+          <div class="stat-label">Attempts</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (vm.stats.success || 0) | number }}</div>
+          <div class="stat-label">Success</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-danger">{{ (vm.stats.failed || 0) | number }}</div>
+          <div class="stat-label">Failed</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-warning">{{ ((vm.stats.locked || 0) + (vm.stats.mfaRequired || 0)) | number }}</div>
+          <div class="stat-label">Locked / MFA</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px;">
+      <div class="col-md-4">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Outcome mix</h3></div>
+          <div class="panel-body">
+            <div style="height:240px;position:relative;">
+              <canvas id="loginChartByResult"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Trend (14 days)</h3></div>
+          <div class="panel-body">
+            <div style="height:240px;position:relative;">
+              <canvas id="loginChartByDay"></canvas>
+            </div>
+            <p class="text-muted small" ng-if="!(vm.charts.byDay && vm.charts.byDay.length)" style="margin:0;">
+              No recent daily activity in the last two weeks.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Top users</h3></div>
+          <div class="panel-body">
+            <div style="height:240px;position:relative;">
+              <canvas id="loginChartTopUsers"></canvas>
+            </div>
+            <p class="text-muted small" ng-if="!(vm.charts.topUsers && vm.charts.topUsers.length)" style="margin:0;">
+              No user breakdown available.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Login Attempts <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;" ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All results</option>
+            <option ng-repeat="s in vm.statusOptions" value="{{s}}">{{s}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control" placeholder="Search user, IP, reason…" ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+        </div>
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Result</th>
+              <th>User</th>
+              <th>Display name</th>
+              <th>IP</th>
+              <th>Failure reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="row in vm.items">
+              <td>{{ row.loginDate | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+              <td>
+                <span class="label"
+                      ng-class="{
+                        'label-success': row.loginResult === 'Success',
+                        'label-danger': row.loginResult === 'Failed' || row.loginResult === 'Locked',
+                        'label-warning': row.loginResult === 'MfaRequired',
+                        'label-default': !row.loginResult
+                      }">{{ row.loginResult }}</span>
+              </td>
+              <td>{{ row.userName }}</td>
+              <td>{{ row.displayName || '—' }}</td>
+              <td>{{ row.ipAddress || '—' }}</td>
+              <td>{{ row.failureReason || '—' }}</td>
+            </tr>
+            <tr ng-if="!vm.items.length">
+              <td colspan="6" class="text-center text-muted">No login history found.</td>
+            </tr>
+          </tbody>
+        </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+      </div>
+    </div>
+  </div>
+</div>

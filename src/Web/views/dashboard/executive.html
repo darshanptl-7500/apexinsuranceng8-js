@@ -1,0 +1,183 @@
+<div class="acip-executive-dashboard">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-stats"></i>
+      Executive Dashboard
+    </h1>
+    <p class="text-muted">
+      Welcome{{ dashboard.user.userName ? ', ' + dashboard.user.userName : '' }}.
+      Portfolio health across premium, claims, and distribution.
+    </p>
+    <button type="button" class="btn btn-default pull-right"
+            ng-click="dashboard.refresh()" ng-disabled="dashboard.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="dashboard.error">{{ dashboard.error }}</div>
+  <div class="text-center" ng-if="dashboard.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading executive dashboard…
+  </div>
+
+  <div ng-if="!dashboard.isLoading">
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.totalPremium || 0) | currency }}</div>
+          <div class="stat-label">Active Written Premium</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.activePolicies || 0) | number }}</div>
+          <div class="stat-label">Active Policies</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-danger">{{ (dashboard.stats.openClaims || 0) | number }}</div>
+          <div class="stat-label">Open Claims</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.lossRatio || 0) | number:1 }}%</div>
+          <div class="stat-label">Loss Ratio (Incurred / Written)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.customers || 0) | number }}</div>
+          <div class="stat-label">Customers</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.activeBrokers || 0) | number }}</div>
+          <div class="stat-label">Active Brokers</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value text-warning">{{ (dashboard.stats.pendingSubmissions || 0) | number }}</div>
+          <div class="stat-label">UW Pipeline</div>
+        </div>
+      </div>
+      <div class="col-sm-3">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (dashboard.stats.openInvoicesBalance || 0) | currency }}</div>
+          <div class="stat-label">AR Balance Due</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px;">
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Premium by product</h3></div>
+          <div class="panel-body">
+            <div style="height:260px;position:relative;">
+              <canvas id="execChartProduct"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Top brokers</h3></div>
+          <div class="panel-body">
+            <div style="height:260px;position:relative;">
+              <canvas id="execChartBroker"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:12px;">
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Claims by status</h3></div>
+          <div class="panel-body">
+            <div style="height:260px;position:relative;">
+              <canvas id="execChartClaims"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">UW pipeline</h3></div>
+          <div class="panel-body">
+            <div style="height:260px;position:relative;">
+              <canvas id="execChartUw"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title">Top Brokers by Written Premium</h3>
+          </div>
+          <div class="panel-body">
+            <div class="table-responsive">
+              <table class="table table-striped table-hover">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Broker</th>
+                    <th>Policies</th>
+                    <th>Written Premium</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="row in dashboard.filteredQueue">
+                    <td>{{ row.brokerCode }}</td>
+                    <td>{{ row.brokerName }}</td>
+                    <td>{{ row.policyCount | number }}</td>
+                    <td>{{ row.writtenPremium | currency }}</td>
+                  </tr>
+                  <tr ng-if="!dashboard.filteredQueue.length">
+                    <td colspan="4" class="text-center text-muted">No broker production data.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title">Recent Activity</h3>
+          </div>
+          <ul class="list-group">
+            <li class="list-group-item" ng-repeat="item in dashboard.recentActivity">
+              <span class="label label-default">{{ item.type }}</span>
+              <span class="text-muted small" style="margin-left:6px;">{{ item.timestamp | date:'MM/dd HH:mm' }}</span>
+              <div>{{ item.description }}</div>
+            </li>
+            <li class="list-group-item text-muted" ng-if="!dashboard.recentActivity.length">No recent activity.</li>
+          </ul>
+        </div>
+        <div class="panel panel-default">
+          <div class="panel-heading"><h3 class="panel-title">Quick Links</h3></div>
+          <div class="panel-body">
+            <a class="btn btn-default btn-sm" style="margin:4px;" ui-sref="app.dashboard.underwriter">Underwriting</a>
+            <a class="btn btn-default btn-sm" style="margin:4px;" ui-sref="app.dashboard.claims">Claims</a>
+            <a class="btn btn-default btn-sm" style="margin:4px;" ui-sref="app.dashboard.broker">Brokers</a>
+            <a class="btn btn-default btn-sm" style="margin:4px;" ui-sref="app.billing.invoices">Billing</a>
+            <a class="btn btn-default btn-sm" style="margin:4px;" ui-sref="app.reports.catalog">Reports</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

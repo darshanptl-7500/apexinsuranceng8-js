@@ -1,0 +1,61 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-eye-open"></i> Audit Log</h1>
+    <p class="text-muted">
+      Change history from <code>audit.AuditLogs</code>.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <a class="btn btn-info pull-right" ui-sref="app.audit.loginHistory" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-log-in"></i> Login History
+    </a>
+    <a class="btn btn-default pull-right" ui-sref="app.audit.compliance">
+      <i class="glyphicon glyphicon-ok-circle"></i> Compliance
+    </a>
+  </div>
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;"><i class="glyphicon glyphicon-refresh gly-spin"></i> Loading…</div>
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value">{{ (vm.stats.totalEvents || vm.total || 0) | number }}</div><div class="stat-label">Events</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-success">{{ (vm.stats.inserts || 0) | number }}</div><div class="stat-label">Inserts</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-info">{{ (vm.stats.updates || 0) | number }}</div><div class="stat-label">Updates</div></div></div>
+      <div class="col-sm-3"><div class="acip-stat-card"><div class="stat-value text-danger">{{ (vm.stats.deletes || 0) | number }}</div><div class="stat-label">Deletes</div></div></div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Audit Trail <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;" ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All actions</option>
+            <option ng-repeat="s in vm.statusOptions" value="{{s}}">{{s}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control" placeholder="Search table, action, user…" ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+        </div>
+        <table class="table table-striped table-hover">
+          <thead><tr><th>When</th><th>Action</th><th>Table</th><th>Record</th><th>Changed By</th><th>IP</th></tr></thead>
+          <tbody>
+            <tr ng-repeat="row in vm.items">
+              <td>{{ row.changedDate | date:'MM/dd/yyyy HH:mm:ss' }}</td>
+              <td><span class="label label-default">{{ row.action }}</span></td>
+              <td>{{ row.tableName }}</td>
+              <td>{{ row.recordId }}</td>
+              <td>{{ row.changedBy || '—' }}</td>
+              <td>{{ row.ipAddress || '—' }}</td>
+            </tr>
+            <tr ng-if="!vm.items.length"><td colspan="6" class="text-center text-muted">No audit events found.</td></tr>
+          </tbody>
+        </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+    </div>
+  </div>
+</div>

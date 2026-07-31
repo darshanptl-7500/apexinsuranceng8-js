@@ -1,0 +1,225 @@
+<nav class="acip-sidebar-nav">
+
+  <ul class="nav nav-pills nav-stacked">
+
+    <li class="nav-header" translate="NAV.DASHBOARD">Dashboard</li>
+
+    <li ui-sref-active="active" acip-permission="dashboard.executive">
+
+      <a ui-sref="app.dashboard.executive">
+
+        <i class="glyphicon glyphicon-stats"></i> Executive
+
+      </a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="dashboard.underwriter">
+
+      <a ui-sref="app.dashboard.underwriter">
+
+        <i class="glyphicon glyphicon-briefcase"></i> Underwriter
+
+      </a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="dashboard.claims">
+
+      <a ui-sref="app.dashboard.claims">
+
+        <i class="glyphicon glyphicon-alert"></i> Claims
+
+      </a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="dashboard.broker">
+
+      <a ui-sref="app.dashboard.broker">
+
+        <i class="glyphicon glyphicon-hand-right"></i> Broker
+
+      </a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="dashboard.workQueue">
+
+      <a ui-sref="app.dashboard.workQueue">
+
+        <i class="glyphicon glyphicon-list-alt"></i> Work Queue
+
+      </a>
+
+    </li>
+
+
+
+    <li class="nav-header">Workspace</li>
+
+    <li ui-sref-active="active">
+
+      <a ui-sref="app.workspace.home">
+
+        <i class="glyphicon glyphicon-th-large"></i> My Workspace
+
+      </a>
+
+    </li>
+
+    <li class="nav-header small" ng-if="wbNav.favorites.length" style="padding-top:8px;">Favorites</li>
+
+    <li ng-repeat="item in wbNav.favorites">
+
+      <a href="" ng-click="wbNav.open(item)" title="{{ item.title }}">
+
+        <i class="glyphicon glyphicon-star"></i>
+
+        <span class="acip-wb-recent-title">{{ item.title }}</span>
+
+      </a>
+
+    </li>
+
+    <li class="nav-header small" ng-if="wbNav.recents.length" style="padding-top:8px;">Recent</li>
+
+    <li ng-repeat="item in wbNav.recents">
+
+      <a href="" ng-click="wbNav.open(item)" title="{{ item.title }}">
+
+        <i class="glyphicon glyphicon-time"></i>
+
+        <span class="acip-wb-recent-title">{{ item.title }}</span>
+
+      </a>
+
+    </li>
+
+
+
+    <li class="nav-header" translate="NAV.OPERATIONS">Operations</li>
+
+    <li ui-sref-active="active" acip-permission="customers.view">
+
+      <a ui-sref="app.customers.list"><i class="glyphicon glyphicon-user"></i> Customers</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="brokers.view">
+
+      <a ui-sref="app.brokers.list"><i class="glyphicon glyphicon-transfer"></i> Brokers</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="policies.view">
+
+      <a ui-sref="app.policies.list"><i class="glyphicon glyphicon-file"></i> Policies</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="underwriting.view">
+
+      <a ui-sref="app.underwriting.queue"><i class="glyphicon glyphicon-check"></i> Underwriting</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="claims.view">
+
+      <a ui-sref="app.claims.list"><i class="glyphicon glyphicon-fire"></i> Claims</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="billing.view">
+
+      <a ui-sref="app.billing.invoices"><i class="glyphicon glyphicon-usd"></i> Billing</a>
+
+    </li>
+
+
+
+    <li class="nav-header" translate="NAV.SUPPORT">Support</li>
+
+    <li ui-sref-active="active" acip-permission="documents.view">
+
+      <a ui-sref="app.documents.library"><i class="glyphicon glyphicon-folder-open"></i> Documents</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="workflow.view">
+
+      <a ui-sref="app.workflow.tasks"><i class="glyphicon glyphicon-random"></i> Workflow</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="workflow.view">
+
+      <a ui-sref="app.workflow.sla"><i class="glyphicon glyphicon-dashboard"></i> SLA Monitor</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="workflow.view">
+
+      <a ui-sref="app.workflow.designer"><i class="glyphicon glyphicon-blackboard"></i> Definitions</a>
+
+    </li>
+
+    <li ui-sref-active="active">
+
+      <a ui-sref="app.notifications.center"><i class="glyphicon glyphicon-bell"></i> Notifications</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="reports.view">
+
+      <a ui-sref="app.reports.catalog"><i class="glyphicon glyphicon-print"></i> Reports</a>
+
+    </li>
+
+    <li acip-permission="reports.view">
+
+      <a href="http://localhost:56124/" target="_blank" rel="noopener">
+
+        <i class="glyphicon glyphicon-new-window"></i> Reporting Platform
+
+      </a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="audit.view">
+
+      <a ui-sref="app.audit.log"><i class="glyphicon glyphicon-eye-open"></i> Audit</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="audit.view">
+
+      <a ui-sref="app.audit.loginHistory"><i class="glyphicon glyphicon-log-in"></i> Login History</a>
+
+    </li>
+
+    <li ui-sref-active="active" acip-permission="audit.view">
+
+      <a ui-sref="app.audit.compliance"><i class="glyphicon glyphicon-ok-circle"></i> Compliance</a>
+
+    </li>
+
+
+
+    <li class="nav-header" translate="NAV.ADMIN" acip-permission="admin.users">Administration</li>
+
+    <li ui-sref-active="active" acip-permission="admin.users">
+
+      <a ui-sref="app.admin.users">
+
+        <i class="glyphicon glyphicon-cog"></i> Admin
+
+      </a>
+
+    </li>
+
+  </ul>
+
+</nav>
+
+

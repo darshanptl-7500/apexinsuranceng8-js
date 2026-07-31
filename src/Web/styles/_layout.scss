@@ -1,0 +1,227 @@
+@import 'variables';
+
+// Layout styles - Bootstrap 3 era enterprise app shell
+
+body {
+  font-family: $acip-font-family;
+  font-size: $acip-font-size-base;
+  padding-top: $acip-header-height;
+  background-color: $acip-gray-100;
+}
+
+.acip-app-root {
+  min-height: calc(100vh - #{$acip-header-height});
+}
+
+// Header
+.acip-header {
+  background-color: $acip-primary;
+  border-color: $acip-primary-dark;
+  z-index: $acip-z-header;
+  margin-bottom: 0;
+
+  .navbar-brand {
+    color: #fff;
+    font-weight: 600;
+
+    &:hover, &:focus {
+      color: #fff;
+    }
+  }
+
+  .acip-logo {
+    background-color: $acip-accent;
+    color: $acip-primary-dark;
+    padding: 2px 8px;
+    border-radius: $acip-border-radius;
+    font-weight: bold;
+    margin-right: 8px;
+  }
+
+  .acip-brand-text {
+    color: #fff;
+  }
+
+  .navbar-form .form-control {
+    width: 280px;
+  }
+
+  .navbar-nav > li > a {
+    color: rgba(255, 255, 255, 0.85);
+
+    &:hover, &:focus {
+      color: #fff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+// Sidebar
+.acip-body-wrapper {
+  display: flex;
+  min-height: calc(100vh - #{$acip-header-height} - #{$acip-footer-height});
+}
+
+.acip-sidebar {
+  width: $acip-sidebar-width;
+  background-color: #fff;
+  border-right: 1px solid $acip-gray-300;
+  flex-shrink: 0;
+  z-index: $acip-z-sidebar;
+  transition: width 0.2s ease;
+
+  .nav-header {
+    padding: 10px 15px 5px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: $acip-gray-500;
+    letter-spacing: 0.5px;
+  }
+
+  .nav > li > a {
+    padding: 8px 15px;
+    color: $acip-gray-700;
+    border-radius: 0;
+
+    i {
+      margin-right: 8px;
+      width: 16px;
+      text-align: center;
+    }
+
+    &:hover {
+      background-color: $acip-gray-100;
+    }
+  }
+
+  .nav > li.active > a {
+    background-color: $acip-primary;
+    color: #fff;
+  }
+}
+
+.acip-sidebar-collapsed .acip-sidebar {
+  width: $acip-sidebar-collapsed-width;
+}
+
+// Main content
+.acip-main-content {
+  flex: 1;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.acip-page-content {
+  max-width: 1400px;
+}
+
+// Footer
+.acip-footer {
+  height: $acip-footer-height;
+  padding: 10px 0;
+  background-color: #fff;
+  border-top: 1px solid $acip-gray-300;
+
+  .acip-version {
+    margin-left: 10px;
+    font-size: 11px;
+  }
+}
+
+// Loading overlay
+.acip-loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.7);
+  z-index: $acip-z-loading;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.ng-hide {
+    display: none !important;
+  }
+}
+
+.acip-loading-spinner {
+  text-align: center;
+  color: $acip-primary;
+
+  .glyphicon {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 10px;
+  }
+}
+
+.acip-spin {
+  animation: acip-spin 1s infinite linear;
+}
+
+@keyframes acip-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// Auth layout
+.acip-auth-layout {
+  padding-top: 0;
+  background: linear-gradient(135deg, $acip-primary 0%, $acip-primary-dark 100%);
+}
+
+.acip-login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.acip-login-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+.acip-login-panel {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+
+  .acip-login-title {
+    margin: 0;
+  }
+
+  .acip-logo-lg {
+    background-color: $acip-accent;
+    color: $acip-primary-dark;
+    padding: 8px 20px;
+    border-radius: $acip-border-radius;
+    font-weight: bold;
+    font-size: 28px;
+  }
+}
+
+.acip-forgot-password {
+  margin-top: 15px;
+}
+
+// Placeholder page
+.acip-placeholder-page {
+  .page-header {
+    border-bottom: 1px solid $acip-gray-300;
+    margin-bottom: 20px;
+  }
+}
+
+// Legacy highlight from jQuery DOM helpers
+.acip-row-highlight {
+  background-color: #ffffcc !important;
+  transition: background-color 0.5s ease;
+}
+
+// ng-cloak
+[ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
+  display: none !important;
+}

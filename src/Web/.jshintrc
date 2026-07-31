@@ -1,0 +1,16 @@
+{
+  "browser": true,
+  "jquery": true,
+  "node": false,
+  "esversion": 5,
+  "globals": {
+    "angular": false,
+  "moment": false,
+    "_": false,
+    "Chart": false,
+    "ACIP_GLOBAL": false,
+    "ACIP_DOM": false
+  },
+  "unused": false,
+  "undef": true
+}

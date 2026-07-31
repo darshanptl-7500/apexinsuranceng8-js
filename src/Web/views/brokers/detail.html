@@ -1,0 +1,55 @@
+<div class="acip-broker-detail">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-hand-right"></i>
+      Broker Detail
+    </h1>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to list
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading broker…
+  </div>
+
+  <div class="panel panel-default" ng-if="!vm.isLoading && vm.broker">
+    <div class="panel-heading">
+      <h3 class="panel-title">
+        {{ vm.broker.legalName }}
+        <span class="label"
+              ng-class="{
+                'label-success': vm.broker.status === 'Active',
+                'label-info': vm.broker.status === 'Pending',
+                'label-warning': vm.broker.status === 'Terminated'
+              }"
+              style="margin-left:8px;">{{ vm.broker.status }}</span>
+      </h3>
+    </div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-6">
+          <dl class="dl-horizontal">
+            <dt>Code</dt><dd>{{ vm.broker.brokerCode }}</dd>
+            <dt>DBA</dt><dd>{{ vm.broker.dbaName || '—' }}</dd>
+            <dt>License #</dt><dd>{{ vm.broker.licenseNumber || '—' }}</dd>
+            <dt>License State</dt><dd>{{ vm.broker.licenseState || '—' }}</dd>
+            <dt>License Expiry</dt>
+            <dd>{{ vm.broker.licenseExpiryDate ? (vm.broker.licenseExpiryDate | date:'MM/dd/yyyy') : '—' }}</dd>
+          </dl>
+        </div>
+        <div class="col-sm-6">
+          <dl class="dl-horizontal">
+            <dt>Appointed</dt>
+            <dd>{{ vm.broker.appointmentDate ? (vm.broker.appointmentDate | date:'MM/dd/yyyy') : '—' }}</dd>
+            <dt>Commission Tier</dt><dd>{{ vm.broker.commissionTier || '—' }}</dd>
+            <dt>Policies</dt><dd>{{ vm.broker.policyCount | number }}</dd>
+            <dt>Written Premium</dt><dd>{{ vm.broker.writtenPremium | currency }}</dd>
+            <dt>Tax ID</dt><dd>{{ vm.broker.taxId || '—' }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

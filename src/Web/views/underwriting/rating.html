@@ -1,0 +1,213 @@
+<div class="acip-rating-worksheet">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-calculator"></i>
+      Rating Worksheet
+    </h1>
+    <p class="text-muted">
+      Submission #{{ vm.submissionId }}
+      <span ng-if="vm.productName">— {{ vm.productName }} <span class="text-muted">({{ vm.productCode }})</span></span>
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to submission
+    </button>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Pricing engine (demo):</strong> rate-table lookup + stepped mods (experience, schedule, hazard, ILF, TRIA, expense, min/max).
+    This is <em>not</em> a certified actuarial / ISO / NCCI platform.
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:24px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading product factors / rates…
+  </div>
+
+  <div class="row" ng-if="!vm.isLoading">
+    <div class="col-md-6">
+      <div class="panel panel-default">
+        <div class="panel-heading clearfix">
+          <h3 class="panel-title pull-left">Inputs</h3>
+          <button type="button" class="btn btn-xs btn-default pull-right" ng-click="vm.applyDefaults()">
+            Reload defaults
+          </button>
+        </div>
+        <div class="panel-body">
+          <div class="form-group">
+            <label class="radio-inline">
+              <input type="radio" ng-model="vm.useEngine" ng-value="true" /> Pricing engine
+            </label>
+            <label class="radio-inline">
+              <input type="radio" ng-model="vm.useEngine" ng-value="false" /> Manual factors
+            </label>
+          </div>
+
+          <form name="ratingForm" ng-submit="vm.rate()" novalidate>
+            <div ng-if="vm.useEngine">
+              <div class="form-group" ng-if="!vm.rateRows.length">
+                <p class="text-warning">
+                  No rate rows found. Run seed <code>16_pricing_rate_tables.sql</code>, then reload.
+                </p>
+              </div>
+              <div class="form-group">
+                <label class="control-label">Class code</label>
+                <select class="form-control" ng-model="vm.form.classCode" ng-change="vm.onClassChange()"
+                        ng-options="c for c in vm.classOptions()" required></select>
+              </div>
+              <div class="form-group">
+                <label class="control-label">Territory</label>
+                <select class="form-control" ng-model="vm.form.territoryCode"
+                        ng-options="t for t in vm.territoryOptions()"></select>
+              </div>
+              <div class="form-group">
+                <label class="control-label">Exposure amount</label>
+                <input type="number" class="form-control" min="1" step="1000"
+                       ng-model="vm.form.exposureAmount" required />
+                <p class="help-block">Payroll / TIV / units — interpreted per rate basis (per $1,000 / $100 / flat).</p>
+              </div>
+              <div class="form-group">
+                <label class="control-label">Experience mod</label>
+                <input type="number" class="form-control" min="0.1" step="0.01"
+                       ng-model="vm.form.experienceFactor" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Schedule mod</label>
+                <input type="number" class="form-control" min="0.1" step="0.01"
+                       ng-model="vm.form.scheduleMod" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Hazard factor</label>
+                <input type="number" class="form-control" min="0.1" step="0.01"
+                       ng-model="vm.form.hazardFactor" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Increased limits factor (ILF)</label>
+                <input type="number" class="form-control" min="0.1" step="0.01"
+                       ng-model="vm.form.increasedLimitsFactor" required />
+              </div>
+            </div>
+
+            <div ng-if="!vm.useEngine">
+              <div class="form-group">
+                <label class="control-label">Base premium</label>
+                <input type="number" class="form-control" min="0" step="100"
+                       ng-model="vm.form.basePremium" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Exposure factor</label>
+                <input type="number" class="form-control" min="0" step="0.01"
+                       ng-model="vm.form.exposureFactor" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Hazard factor</label>
+                <input type="number" class="form-control" min="0" step="0.01"
+                       ng-model="vm.form.hazardFactor" required />
+              </div>
+              <div class="form-group">
+                <label class="control-label">Experience factor</label>
+                <input type="number" class="form-control" min="0" step="0.01"
+                       ng-model="vm.form.experienceFactor" required />
+              </div>
+              <div class="well well-sm">
+                <strong>Preview premium:</strong> {{ vm.previewPremium() | currency }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label">Notes</label>
+              <textarea class="form-control" rows="2" ng-model="vm.form.notes"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" ng-disabled="vm.isSaving || !ratingForm.$valid || (vm.useEngine && !vm.rateRows.length)">
+              <i class="glyphicon glyphicon-ok"></i>
+              {{ vm.isSaving ? 'Calculating…' : (vm.useEngine ? 'Run pricing engine' : 'Calculate &amp; rate') }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="panel panel-default" ng-if="vm.result">
+        <div class="panel-heading">
+          <h3 class="panel-title">Calculated result</h3>
+        </div>
+        <div class="panel-body">
+          <dl class="dl-horizontal">
+            <dt>Quote #</dt>
+            <dd>{{ vm.result.quoteNumber }}</dd>
+            <dt>Quoted premium</dt>
+            <dd><strong>{{ vm.result.quotedPremium | currency }}</strong></dd>
+            <dt>Mode</dt>
+            <dd>{{ (vm.result.factors && vm.result.factors.mode) || 'manual' }}
+              <span ng-if="vm.result.engineVersion" class="text-muted">({{ vm.result.engineVersion }})</span>
+            </dd>
+          </dl>
+
+          <div ng-if="vm.result.pricing && vm.result.pricing.steps">
+            <h4>Rating steps</h4>
+            <table class="table table-condensed table-striped">
+              <thead>
+                <tr><th>#</th><th>Step</th><th class="text-right">Factor</th><th class="text-right">Amount</th></tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="s in vm.result.pricing.steps">
+                  <td>{{ s.sequence }}</td>
+                  <td>{{ s.code }} — {{ s.description }}</td>
+                  <td class="text-right">{{ s.factor | number:4 }}</td>
+                  <td class="text-right">{{ s.amount | currency }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="text-muted small">
+              Manual {{ vm.result.pricing.manualCode }} {{ vm.result.pricing.manualVersion }}
+              · class {{ vm.result.pricing.classCode }} · terr {{ vm.result.pricing.territoryCode }}
+              · basis {{ vm.result.pricing.rateBasisCode }}
+            </p>
+          </div>
+
+          <div class="alert"
+               ng-class="{
+                 'alert-success': vm.result.withinAuthority,
+                 'alert-warning': !vm.result.withinAuthority
+               }">
+            <strong>Authority:</strong>
+            {{ (vm.result.authority && vm.result.authority.message) || (vm.result.withinAuthority ? 'Within underwriting authority.' : 'Outside authority.') }}
+          </div>
+
+          <div class="checkbox" ng-if="!vm.result.withinAuthority && !vm.bindResult">
+            <label>
+              <input type="checkbox" ng-model="vm.forceOutsideAuthority" />
+              Force bind outside authority (demo override)
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-success" ng-if="!vm.bindResult"
+                  ng-click="vm.bind()"
+                  ng-disabled="vm.isBinding || (!vm.result.withinAuthority && !vm.forceOutsideAuthority)">
+            <i class="glyphicon glyphicon-lock"></i>
+            {{ vm.isBinding ? 'Binding…' : 'Bind quote → policy' }}
+          </button>
+
+          <div class="well well-sm" ng-if="vm.bindResult" style="margin-top:12px;margin-bottom:0;">
+            <strong>Bound policy:</strong> {{ vm.bindResult.policyNumber }}
+            <span ng-if="vm.bindResult.invoiceNumber"> · Invoice {{ vm.bindResult.invoiceNumber }}</span>
+            <div style="margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-default" ng-click="vm.openPolicy()">Open policy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel-default" ng-if="!vm.result">
+        <div class="panel-heading">
+          <h3 class="panel-title">Calculated result</h3>
+        </div>
+        <div class="panel-body text-muted">
+          Choose pricing engine or manual factors, then run rate to create a quote (with step audit when using the engine).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

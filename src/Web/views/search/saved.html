@@ -1,0 +1,133 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-floppy-disk"></i> Saved Searches</h1>
+    <p class="text-muted">
+      Named queries stored in <code>app.SavedSearches</code>.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" ng-click="vm.toggleForm()" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-plus"></i> {{ vm.showForm ? 'Cancel' : 'New' }}
+    </button>
+    <button type="button" class="btn btn-info pull-right" ng-click="vm.goGlobal()">
+      <i class="glyphicon glyphicon-search"></i> Global Search
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+
+  <div class="panel panel-default" ng-if="vm.showForm">
+    <div class="panel-heading"><h3 class="panel-title">Save a search</h3></div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-control" ng-model="vm.form.name" placeholder="e.g. Open policies" />
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Query</label>
+            <input type="text" class="form-control" ng-model="vm.form.query" placeholder="At least 2 characters" />
+          </div>
+        </div>
+        <div class="col-sm-2">
+          <div class="form-group">
+            <label>Type</label>
+            <select class="form-control" ng-model="vm.form.entityType"
+                    ng-options="t for t in vm.typeOptions"></select>
+          </div>
+        </div>
+        <div class="col-sm-2">
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <div class="checkbox">
+              <label><input type="checkbox" ng-model="vm.form.isDefault" /> Default</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-success" ng-click="vm.save()" ng-disabled="vm.saving">
+        Save
+      </button>
+    </div>
+  </div>
+
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading saved searches…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-6">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.totalSaved || vm.total || 0) | number }}</div>
+          <div class="stat-label">Saved</div>
+        </div>
+      </div>
+      <div class="col-sm-6">
+        <div class="acip-stat-card">
+          <div class="stat-value text-info">{{ (vm.stats.defaults || 0) | number }}</div>
+          <div class="stat-label">Defaults</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Library <span class="badge">{{ vm.total | number }}</span></h3>
+        <div class="pull-right">
+          <select class="form-control input-sm" style="width:160px;display:inline-block;"
+                  ng-model="vm.typeFilter" ng-change="vm.applyFilters()">
+            <option value="ALL">All types</option>
+            <option ng-repeat="t in vm.typeOptions" ng-if="t !== 'ALL'" value="{{t}}">{{t}}</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+          <input type="text" class="form-control" placeholder="Search saved names…"
+                 ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+          <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+        </div>
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Query</th>
+              <th>Owner</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="row in vm.items">
+              <td>
+                <a href="" ng-click="vm.run(row)">{{ row.name }}</a>
+                <span class="label label-info" ng-if="row.isDefault">Default</span>
+              </td>
+              <td><span class="label label-default">{{ row.entityType || row.type }}</span></td>
+              <td><code>{{ row.query }}</code></td>
+              <td>{{ row.displayName || row.userName || '—' }}</td>
+              <td>{{ row.createdDate | date:'MM/dd/yyyy' }}</td>
+              <td class="text-right">
+                <button type="button" class="btn btn-primary btn-xs" ng-click="vm.run(row)">Run</button>
+                <button type="button" class="btn btn-danger btn-xs"
+                        ng-click="vm.remove(row)" ng-disabled="vm.busyId === row.id">Delete</button>
+              </td>
+            </tr>
+            <tr ng-if="!vm.items.length">
+              <td colspan="6" class="text-center text-muted">No saved searches yet.</td>
+            </tr>
+          </tbody>
+        </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+    </div>
+  </div>
+</div>

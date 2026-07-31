@@ -1,0 +1,12 @@
+node_modules/
+bower_components/
+dist/
+styles/app.css
+styles/app.css.map
+.work/
+*.log
+.DS_Store
+Thumbs.db
+ng8/node_modules/
+ng8/dist/
+ng8/out-tsc/

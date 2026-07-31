@@ -1,0 +1,49 @@
+{
+  "name": "apex-commercial-insurance-platform",
+  "version": "1.0.0",
+  "description": "Apex Commercial Insurance Platform - AngularJS + Angular 8 hybrid SPA",
+  "private": true,
+  "scripts": {
+    "start": "grunt serve",
+    "build": "grunt build",
+    "test": "grunt test",
+    "postinstall": "npx bower install",
+    "install:ng8": "npm install --prefix ng8 --ignore-engines",
+    "build:ng8": "npm run build --prefix ng8",
+    "build:ng8:dev": "npm run build:dev --prefix ng8",
+    "watch:ng8": "npm run watch --prefix ng8",
+    "use:shim": "cp scripts/ng8/main.shim.js scripts/ng8/main.js",
+    "use:ng8": "npm run build:ng8",
+    "start:hybrid": "npm run build:ng8 && grunt serve",
+    "hybrid": "npm run install:ng8 && npm run build:ng8 && grunt serve"
+  },
+  "devDependencies": {
+    "grunt": "^1.6.1",
+    "grunt-contrib-clean": "^2.0.1",
+    "grunt-contrib-concat": "^2.1.0",
+    "grunt-contrib-connect": "^3.0.0",
+    "grunt-contrib-copy": "^1.0.0",
+    "grunt-contrib-cssmin": "^4.0.0",
+    "grunt-contrib-jshint": "^3.2.0",
+    "grunt-contrib-uglify": "^5.2.2",
+    "grunt-contrib-watch": "^1.1.0",
+    "grunt-sass": "^3.1.0",
+    "grunt-karma": "^4.0.2",
+    "grunt-wiredep": "^3.0.1",
+    "grunt-usemin": "^3.1.1",
+    "grunt-filerev": "^2.3.1",
+    "karma": "^6.4.2",
+    "karma-jasmine": "^5.1.0",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-ng-html2js-preprocessor": "^1.0.0",
+    "jasmine-core": "^5.1.1",
+    "sass": "^1.69.5",
+    "jshint": "^2.13.6",
+    "time-grunt": "^2.0.0",
+    "load-grunt-tasks": "^5.1.0",
+    "bower": "^1.8.14"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

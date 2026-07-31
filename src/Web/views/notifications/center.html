@@ -1,0 +1,132 @@
+<div class="acip-module-list">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-bell"></i> Notification Center</h1>
+    <p class="text-muted">
+      In-app and channel notifications from <code>dbo.Notifications</code>.
+    </p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading" style="margin-left:8px;">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+    <button type="button" class="btn btn-primary pull-right" ng-click="vm.markAllRead()"
+            ng-disabled="vm.isLoading || !vm.stats.unread || vm.busyId">
+      Mark all read
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading notifications…
+  </div>
+
+  <div ng-if="!vm.isLoading">
+    <div class="row">
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value">{{ (vm.stats.totalNotifications || vm.total || 0) | number }}</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-warning">{{ (vm.stats.unread || 0) | number }}</div>
+          <div class="stat-label">Unread</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="acip-stat-card">
+          <div class="stat-value text-success">{{ (vm.stats.read || 0) | number }}</div>
+          <div class="stat-label">Read</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-7">
+        <div class="panel panel-default">
+          <div class="panel-heading clearfix">
+            <h3 class="panel-title pull-left">Inbox <span class="badge">{{ vm.total | number }}</span></h3>
+            <div class="pull-right">
+              <select class="form-control input-sm" style="width:140px;display:inline-block;"
+                      ng-model="vm.statusFilter" ng-change="vm.applyFilters()">
+                <option value="ALL">All</option>
+                <option ng-repeat="s in vm.statusOptions" value="{{s}}">{{s}}</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="input-group" style="margin-bottom:12px;max-width:420px;">
+              <input type="text" class="form-control" placeholder="Search subject, body, user…"
+                     ng-model="vm.searchText" ng-model-options="{ debounce: 400 }" ng-change="vm.applyFilters()" />
+              <span class="input-group-btn"><button class="btn btn-primary" type="button" ng-click="vm.applyFilters()">Search</button></span>
+            </div>
+            <table class="table table-hover">
+              <thead>
+                <tr><th></th><th>When</th><th>Subject</th><th>Channel</th><th>User</th></tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="row in vm.items"
+                    ng-click="vm.select(row)"
+                    style="cursor:pointer;"
+                    ng-class="{'info': vm.selected && vm.selected.id === row.id, 'active': !row.isRead}">
+                  <td style="width:28px;">
+                    <i class="glyphicon" ng-class="row.isRead ? 'glyphicon-envelope' : 'glyphicon-bell'"
+                       ng-style="!row.isRead && {'color':'#f0ad4e'}"></i>
+                  </td>
+                  <td>{{ row.createdDate | date:'MM/dd/yyyy HH:mm' }}</td>
+                  <td>
+                    <strong ng-if="!row.isRead">{{ row.subject || '(no subject)' }}</strong>
+                    <span ng-if="row.isRead">{{ row.subject || '(no subject)' }}</span>
+                    <div class="text-muted small">{{ row.preview }}</div>
+                  </td>
+                  <td><span class="label label-default">{{ row.channel }}</span></td>
+                  <td>{{ row.displayName || row.userName || '—' }}</td>
+                </tr>
+                <tr ng-if="!vm.items.length">
+                  <td colspan="5" class="text-center text-muted">No notifications found.</td>
+                </tr>
+              </tbody>
+            </table>
+        <acip-list-pager page="vm.page" page-size="vm.pageSize" total="vm.total"
+                         on-prev="vm.prevPage()" on-next="vm.nextPage()"
+                         on-page-size-change="vm.setPageSize(size)"></acip-list-pager>
+</div>
+        </div>
+      </div>
+      <div class="col-md-5">
+        <div class="panel panel-default" ng-if="vm.selected">
+          <div class="panel-heading clearfix">
+            <h3 class="panel-title pull-left">{{ vm.selected.subject || 'Notification' }}</h3>
+            <button type="button" class="btn btn-default btn-xs pull-right"
+                    ng-if="!vm.selected.isRead"
+                    ng-click="vm.markRead(vm.selected)"
+                    ng-disabled="vm.busyId === vm.selected.id">
+              Mark read
+            </button>
+          </div>
+          <div class="panel-body">
+            <p class="text-muted small">
+              {{ vm.selected.createdDate | date:'MM/dd/yyyy HH:mm:ss' }}
+              · {{ vm.selected.channel }}
+              · {{ vm.selected.displayName || vm.selected.userName || '—' }}
+              <span ng-if="vm.selected.entityType"> · {{ vm.selected.entityType }} #{{ vm.selected.entityId }}</span>
+            </p>
+            <p style="white-space:pre-wrap;">{{ vm.selected.body }}</p>
+            <p ng-if="vm.selected.entityType && vm.selected.entityId">
+              <button type="button" class="btn btn-primary btn-sm" ng-click="vm.openEntity(vm.selected)">
+                <i class="glyphicon glyphicon-share-alt"></i> Open in workbench
+              </button>
+            </p>
+            <p class="text-muted small" ng-if="vm.selected.readDate">
+              Read {{ vm.selected.readDate | date:'MM/dd/yyyy HH:mm' }}
+            </p>
+          </div>
+        </div>
+        <div class="panel panel-default" ng-if="!vm.selected">
+          <div class="panel-body text-muted text-center" style="padding:40px;">
+            Select a notification to read the full message.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

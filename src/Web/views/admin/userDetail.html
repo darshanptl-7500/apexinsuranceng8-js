@@ -1,0 +1,123 @@
+<div class="acip-module-detail">
+  <div class="page-header clearfix">
+    <button type="button" class="btn btn-default btn-sm pull-left" ng-click="vm.back()" style="margin-right:12px;">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back
+    </button>
+    <h1><i class="glyphicon glyphicon-user"></i> User Detail</h1>
+    <p class="text-muted" ng-if="vm.user">{{ vm.user.email }}</p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading user…
+  </div>
+
+  <div ng-if="!vm.isLoading && vm.user">
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">
+          {{ vm.user.displayName || (vm.user.firstName + ' ' + vm.user.lastName) }}
+          <span class="label" style="margin-left:8px;"
+                ng-class="{'label-success': vm.user.isActive, 'label-default': !vm.user.isActive}">
+            {{ vm.user.status }}
+          </span>
+          <span class="label label-danger" style="margin-left:4px;" ng-if="vm.user.isLocked">Locked</span>
+        </h3>
+        <div class="pull-right btn-group">
+          <button type="button" class="btn btn-xs btn-primary" ng-click="vm.toggleEdit()">
+            {{ vm.showEdit ? 'Cancel edit' : 'Edit' }}
+          </button>
+          <button type="button" class="btn btn-xs btn-default" ng-click="vm.toggleStatus()" ng-disabled="vm.busy">
+            {{ vm.user.isActive ? 'Deactivate' : 'Activate' }}
+          </button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form class="well well-sm" ng-if="vm.showEdit" ng-submit="vm.saveProfile()">
+          <strong>Edit profile</strong>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">First name</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.firstName" required />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Last name</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.lastName" required />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Phone</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.phoneNumber" />
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Department</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.department" />
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="small">Employee ID</label>
+                <input type="text" class="form-control input-sm" ng-model="vm.editForm.employeeId" />
+              </div>
+            </div>
+            <div class="col-sm-9" style="padding-top:22px;">
+              <label class="checkbox-inline"><input type="checkbox" ng-model="vm.editForm.isActive" /> Active</label>
+              <label class="checkbox-inline"><input type="checkbox" ng-model="vm.editForm.isLocked" /> Locked</label>
+              <label class="checkbox-inline"><input type="checkbox" ng-model="vm.editForm.mustChangePassword" /> Must change password</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success btn-sm" ng-disabled="vm.savingProfile">Save profile</button>
+        </form>
+
+        <dl class="dl-horizontal" ng-if="!vm.showEdit">
+          <dt>Username</dt><dd>{{ vm.user.userName }}</dd>
+          <dt>Email</dt><dd>{{ vm.user.email }}</dd>
+          <dt>Phone</dt><dd>{{ vm.user.phoneNumber || '—' }}</dd>
+          <dt>Department</dt><dd>{{ vm.user.department || '—' }}</dd>
+          <dt>Employee ID</dt><dd>{{ vm.user.employeeId || '—' }}</dd>
+          <dt>Last login</dt><dd>{{ vm.user.lastLoginDate ? (vm.user.lastLoginDate | date:'MM/dd/yyyy HH:mm') : '—' }}</dd>
+          <dt>Failed logins</dt><dd>{{ vm.user.failedLoginCount | number }}</dd>
+          <dt>Created</dt><dd>{{ vm.user.createdDate | date:'MM/dd/yyyy' }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">Roles</h3>
+        <button type="button" class="btn btn-success btn-xs pull-right"
+                ng-click="vm.saveRoles()" ng-disabled="vm.savingRoles">
+          Save roles
+        </button>
+      </div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-sm-4" ng-repeat="role in vm.allRoles">
+            <div class="checkbox">
+              <label>
+                <input type="checkbox" ng-model="vm.selectedRoleIds[role.id]" />
+                <strong>{{ role.roleName }}</strong>
+                <span class="text-muted"> ({{ role.roleCode }})</span>
+                <div class="small text-muted" ng-if="role.description">{{ role.description }}</div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <p class="text-muted" ng-if="!vm.allRoles.length">No active roles available.</p>
+      </div>
+    </div>
+  </div>
+</div>

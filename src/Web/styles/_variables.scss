@@ -1,0 +1,42 @@
+// Apex Commercial Insurance Platform - SCSS Variables
+// TODO(2017-12): Align with corporate brand guidelines v2
+
+// Brand colors
+$acip-primary: #003366;
+$acip-primary-dark: #002244;
+$acip-primary-light: #004488;
+$acip-secondary: #0066aa;
+$acip-accent: #e8a317;
+$acip-success: #3c763d;
+$acip-warning: #8a6d3b;
+$acip-danger: #a94442;
+$acip-info: #31708f;
+
+// Neutrals
+$acip-gray-100: #f5f5f5;
+$acip-gray-200: #e8e8e8;
+$acip-gray-300: #ddd;
+$acip-gray-500: #999;
+$acip-gray-700: #555;
+$acip-gray-900: #333;
+
+// Layout
+$acip-header-height: 50px;
+$acip-sidebar-width: 220px;
+$acip-sidebar-collapsed-width: 50px;
+$acip-footer-height: 40px;
+
+// Typography
+$acip-font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+$acip-font-size-base: 13px;
+$acip-line-height-base: 1.428571429;
+
+// Borders & shadows
+$acip-border-radius: 3px;
+$acip-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+
+// Z-index layers
+$acip-z-header: 1030;
+$acip-z-sidebar: 1020;
+$acip-z-loading: 9999;
+$acip-z-modal: 1050;

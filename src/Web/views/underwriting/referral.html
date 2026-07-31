@@ -1,0 +1,90 @@
+<div class="acip-referral-decide">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-share-alt"></i>
+      Referral Approval
+    </h1>
+    <p class="text-muted">
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to submission
+    </button>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading referral…
+  </div>
+
+  <div ng-if="!vm.isLoading && vm.referral" class="row">
+    <div class="col-md-8 col-md-offset-2">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title">
+            Referral #{{ vm.referral.id }}
+            <span class="label"
+                  ng-class="{
+                    'label-warning': vm.referral.status === 'PENDING',
+                    'label-success': vm.referral.status === 'APPROVED',
+                    'label-danger': vm.referral.status === 'DECLINED',
+                    'label-default': vm.referral.status !== 'PENDING' && vm.referral.status !== 'APPROVED' && vm.referral.status !== 'DECLINED'
+                  }"
+                  style="margin-left:8px;">{{ vm.referral.status }}</span>
+          </h3>
+        </div>
+        <div class="panel-body">
+          <dl class="dl-horizontal">
+            <dt>Submission</dt>
+            <dd>{{ vm.referral.submissionNumber }} <span class="text-muted">(#{{ vm.referral.submissionId }})</span></dd>
+            <dt>Reason</dt>
+            <dd>{{ vm.referral.referralReason }}</dd>
+            <dt>Priority</dt>
+            <dd>
+              <span class="label"
+                    ng-class="{
+                      'label-danger': vm.referral.priority === 'High',
+                      'label-warning': vm.referral.priority === 'Medium',
+                      'label-default': vm.referral.priority === 'Low'
+                    }">{{ vm.referral.priority }}</span>
+            </dd>
+            <dt>Assigned to</dt>
+            <dd>{{ vm.referral.assignedTo || '—' }}</dd>
+            <dt>Created</dt>
+            <dd>{{ vm.referral.createdDate | date:'MM/dd/yyyy HH:mm' }}</dd>
+            <dt>Resolved</dt>
+            <dd>{{ vm.referral.resolvedDate ? (vm.referral.resolvedDate | date:'MM/dd/yyyy HH:mm') : '—' }}</dd>
+            <dt>Notes</dt>
+            <dd>{{ vm.referral.notes || '—' }}</dd>
+          </dl>
+
+          <div ng-if="vm.canDecide()">
+            <hr />
+            <div class="form-group">
+              <label class="control-label">Decision notes</label>
+              <textarea class="form-control" rows="3" ng-model="vm.decisionNotes"
+                        placeholder="Optional notes for the decision…"></textarea>
+            </div>
+            <button type="button" class="btn btn-success" style="margin-right:8px;"
+                    ng-click="vm.approve()" ng-disabled="vm.isSaving">
+              <i class="glyphicon glyphicon-ok"></i> Approve
+            </button>
+            <button type="button" class="btn btn-danger"
+                    ng-click="vm.decline()" ng-disabled="vm.isSaving">
+              <i class="glyphicon glyphicon-remove"></i> Decline
+            </button>
+          </div>
+
+          <div class="alert alert-info" ng-if="!vm.canDecide()" style="margin-bottom:0;margin-top:12px;">
+            This referral has already been decided.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

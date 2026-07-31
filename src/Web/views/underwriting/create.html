@@ -1,0 +1,156 @@
+<div class="acip-submission-create">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-plus"></i>
+      New Submission
+    </h1>
+    <p class="text-muted">Underwriting intake — create a submission for a customer, product, and optional broker.</p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> {{ vm.backLabel }}
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+
+  <form name="submissionForm" class="panel panel-default" ng-submit="vm.submit()" novalidate>
+    <div class="panel-heading">
+      <h3 class="panel-title">Submission details</h3>
+    </div>
+    <div class="panel-body">
+      <div class="form-group" style="position:relative;">
+        <label>Customer <span class="text-danger">*</span></label>
+        <div class="input-group">
+          <input type="text" class="form-control"
+                 placeholder="Search by customer name or number…"
+                 ng-model="vm.customerQuery"
+                 ng-change="vm.searchCustomers()"
+                 ng-disabled="!!vm.form.customerId"
+                 autocomplete="off" />
+          <span class="input-group-btn">
+            <button type="button" class="btn btn-default" ng-if="vm.form.customerId" ng-click="vm.clearCustomer()">Clear</button>
+            <button type="button" class="btn btn-default" ng-if="!vm.form.customerId" ng-click="vm.searchCustomers()">
+              <i class="glyphicon glyphicon-search"></i>
+            </button>
+          </span>
+        </div>
+        <p class="help-block" ng-if="vm.form.customerId">Selected: <strong>{{ vm.form.customerDisplay }}</strong></p>
+        <ul class="list-group" style="position:absolute;z-index:10;width:100%;max-height:220px;overflow:auto;"
+            ng-if="!vm.form.customerId && vm.customerResults.length">
+          <li class="list-group-item" style="cursor:pointer;"
+              ng-repeat="row in vm.customerResults"
+              ng-click="vm.selectCustomer(row)">
+            <strong>{{ row.legalName || row.name }}</strong>
+            <span class="text-muted">— {{ row.customerNumber || row.number }}</span>
+            <span class="label label-default pull-right">{{ row.status }}</span>
+          </li>
+        </ul>
+        <p class="text-muted small" ng-if="vm.isSearchingCustomers">Searching customers…</p>
+      </div>
+
+      <div class="form-group" style="position:relative;">
+        <label>Broker</label>
+        <div class="input-group">
+          <input type="text" class="form-control"
+                 placeholder="Optional — search broker…"
+                 ng-model="vm.brokerQuery"
+                 ng-change="vm.searchBrokers()"
+                 ng-disabled="!!vm.form.brokerId"
+                 autocomplete="off" />
+          <span class="input-group-btn">
+            <button type="button" class="btn btn-default" ng-if="vm.form.brokerId" ng-click="vm.clearBroker()">Clear</button>
+            <button type="button" class="btn btn-default" ng-if="!vm.form.brokerId" ng-click="vm.searchBrokers()">
+              <i class="glyphicon glyphicon-search"></i>
+            </button>
+          </span>
+        </div>
+        <p class="help-block" ng-if="vm.form.brokerId">Selected: <strong>{{ vm.form.brokerDisplay }}</strong></p>
+        <ul class="list-group" style="position:absolute;z-index:10;width:100%;max-height:220px;overflow:auto;"
+            ng-if="!vm.form.brokerId && vm.brokerResults.length">
+          <li class="list-group-item" style="cursor:pointer;"
+              ng-repeat="row in vm.brokerResults"
+              ng-click="vm.selectBroker(row)">
+            <strong>{{ row.legalName }}</strong>
+            <span class="text-muted">— {{ row.brokerCode }}</span>
+            <span class="label label-default pull-right">{{ row.status }}</span>
+          </li>
+        </ul>
+        <p class="text-muted small" ng-if="vm.isSearchingBrokers">Searching brokers…</p>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Product <span class="text-danger">*</span></label>
+            <select class="form-control" ng-model="vm.form.productId" required
+                    ng-disabled="vm.isLoadingLookups">
+              <option value="">Select product…</option>
+              <option ng-repeat="p in vm.products" value="{{ p.id }}">
+                {{ p.productName }} ({{ p.productCode }})
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Target effective date</label>
+            <input type="date" class="form-control" ng-model="vm.form.effectiveDate" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>Assign underwriter</label>
+            <select class="form-control" ng-model="vm.form.underwriterId"
+                    ng-disabled="vm.isLoadingLookups">
+              <option value="">Unassigned</option>
+              <option ng-repeat="u in vm.underwriters" value="{{ u.id }}">
+                {{ u.displayName }}{{ u.department ? ' — ' + u.department : '' }}
+              </option>
+            </select>
+            <p class="help-block">If assigned, status starts as In Review.</p>
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>State</label>
+            <input type="text" class="form-control" ng-model="vm.form.stateCode"
+                   placeholder="e.g. CA" maxlength="2" />
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Est. premium</label>
+            <div class="input-group">
+              <span class="input-group-addon">$</span>
+              <input type="number" class="form-control" min="0" step="100"
+                     ng-model="vm.form.estimatedPremium" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Risk location</label>
+        <input type="text" class="form-control" ng-model="vm.form.riskLocation"
+               placeholder="Optional location / premises" maxlength="500" />
+      </div>
+
+      <div class="form-group">
+        <label>Notes / risk description</label>
+        <textarea class="form-control" rows="3" ng-model="vm.form.notes"
+                  placeholder="Optional underwriting notes (stored as risk description)"
+                  maxlength="500"></textarea>
+      </div>
+    </div>
+    <div class="panel-footer clearfix">
+      <button type="button" class="btn btn-default" ng-click="vm.back()" ng-disabled="vm.isSubmitting">Cancel</button>
+      <button type="submit" class="btn btn-primary pull-right" ng-disabled="vm.isSubmitting">
+        <i class="glyphicon glyphicon-ok"></i>
+        {{ vm.isSubmitting ? 'Creating…' : 'Create New Submission' }}
+      </button>
+    </div>
+  </form>
+</div>

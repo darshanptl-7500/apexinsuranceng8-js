@@ -1,0 +1,16 @@
+<div>
+  <div class="page-header"><h1>User Detail <span class="label label-info">Angular 8</span></h1>
+    <button class="btn btn-default" (click)="back()">Back</button></div>
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div *ngIf="isLoading" class="text-center" style="padding:40px;"><i class="glyphicon glyphicon-refresh acip-spin"></i></div>
+  <div class="panel panel-default" *ngIf="user && !isLoading">
+    <div class="panel-body">
+      <dl class="dl-horizontal">
+        <dt>Username</dt><dd>{{ user.userName || user.username }}</dd>
+        <dt>Display</dt><dd>{{ user.displayName }}</dd>
+        <dt>Email</dt><dd>{{ user.email }}</dd>
+        <dt>Roles</dt><dd>{{ (user.roles || []).join(', ') }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>

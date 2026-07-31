@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACIP Insight · Reporting</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <style>
+    :root {
+      --nav: #0f1c27;
+      --nav-2: #162736;
+      --ink: #13202c;
+      --muted: #617384;
+      --line: #d5dee6;
+      --paper: #ffffff;
+      --canvas: #e9eef2;
+      --teal: #0a7a74;
+      --teal-d: #065f5a;
+      --amber: #d4a017;
+      --coral: #c45c3a;
+      --ok: #1b7a4c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      overflow: hidden;
+    }
+    .app { display: flex; height: 100vh; }
+
+    /* —— Left rail —— */
+    .rail {
+      width: 232px;
+      flex: 0 0 232px;
+      background: linear-gradient(180deg, var(--nav) 0%, #0c1620 100%);
+      color: #d7e2ea;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #0a121a;
+    }
+    .rail-brand {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .rail-brand .mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: inline-block; vertical-align: middle; margin-right: 10px;
+      background: linear-gradient(145deg, #f0c75e, var(--coral));
+    }
+    .rail-brand h1 {
+      display: inline-block; margin: 0; font-size: 15px; font-weight: 650;
+      color: #fff; vertical-align: middle; letter-spacing: .01em;
+    }
+    .rail-brand .env {
+      margin: 8px 0 0 38px; font-size: 10px; text-transform: uppercase;
+      letter-spacing: .08em; color: #8aa0b2;
+    }
+    .rail-nav { padding: 12px 10px; flex: 1; overflow: auto; }
+    .rail-nav .sec {
+      font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+      color: #6f8496; padding: 10px 10px 6px; font-weight: 600;
+    }
+    .nav-btn {
+      display: block; width: 100%; text-align: left;
+      background: transparent; border: 0; color: #c5d4e0;
+      padding: 9px 12px; border-radius: 8px; margin-bottom: 2px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,.05); color: #fff; }
+    .nav-btn.active { background: rgba(10,122,116,.28); color: #fff; box-shadow: inset 3px 0 0 var(--teal); }
+    .nav-btn .glyphicon { margin-right: 8px; opacity: .75; font-size: 12px; }
+    .rail-foot {
+      padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.06);
+      font-size: 11px; color: #8096a8;
+    }
+    .rail-foot .dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok); margin-right: 6px;
+    }
+    .rail-foot .dot.off { background: var(--coral); }
+
+    /* —— Main —— */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .top {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 54px;
+    }
+    .crumb { font-size: 13px; color: var(--muted); }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions .btn { margin-left: 6px; }
+    .workspace { flex: 1; overflow: auto; padding: 16px 20px 28px; }
+
+    /* —— Shared cards —— */
+    .panel-x {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(19,32,44,.04);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .panel-x-hd {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 600; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fafbfc;
+    }
+    .panel-x-bd { padding: 14px; }
+    .panel-x-bd.tight { padding: 0; }
+
+    .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      flex: 1 1 140px; min-width: 120px;
+      background: var(--paper); border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .v { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+    .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 2px; }
+    .kpi.teal .v { color: var(--teal); }
+    .kpi.amber .v { color: #a67c00; }
+    .kpi.coral .v { color: var(--coral); }
+    .kpi.ink .v { color: var(--ink); }
+
+    /* —— Catalog grid —— */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .cat-card {
+      border: 1px solid var(--line); border-radius: 10px; background: #fff;
+      padding: 14px; display: flex; flex-direction: column; min-height: 168px;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    .cat-card:hover { border-color: #b7cdd0; box-shadow: 0 8px 20px rgba(19,32,44,.08); }
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; padding: 2px 7px; border-radius: 4px;
+      background: rgba(10,122,116,.12); color: var(--teal-d); margin-bottom: 8px;
+    }
+    .cat-card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 650; }
+    .cat-card p { flex: 1; margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .cat-card .actions { display: flex; gap: 6px; }
+
+    /* —— Runs table —— */
+    .runs-table { width: 100%; font-size: 13px; margin: 0; }
+    .runs-table th {
+      background: #f4f7f9; font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); border-bottom: 1px solid var(--line) !important;
+    }
+    .runs-table td { vertical-align: middle !important; }
+    .runs-table tr { cursor: pointer; }
+    .runs-table tr:hover { background: #f3faf9; }
+    .runs-table tr.active { background: #e7f4f3; }
+
+    .st {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .st-q { background: #e8eef3; color: #4a5d6e; }
+    .st-p { background: #fce8d8; color: #8a3f1c; }
+    .st-c { background: #dff3e8; color: #14633c; }
+    .st-f { background: #f8dede; color: #8a1f1f; }
+
+    /* —— Report workspace —— */
+    .report-hero {
+      background: linear-gradient(105deg, #0a7a74 0%, #163447 60%, #1a2530 100%);
+      color: #fff; border-radius: 12px; padding: 18px 20px; margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(15,28,39,.18);
+    }
+    .report-hero h2 { margin: 0 0 4px; font-size: 20px; font-weight: 650; }
+    .report-hero .meta { opacity: .88; font-size: 12px; margin-top: 8px; }
+    .report-hero .meta span { margin-right: 14px; }
+    .tabs {
+      display: flex; gap: 2px; border-bottom: 1px solid var(--line);
+      margin-bottom: 14px; background: transparent;
+    }
+    .tab {
+      border: 0; background: transparent; padding: 10px 14px; font-size: 13px;
+      font-weight: 550; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab.active { color: var(--teal-d); border-bottom-color: var(--teal); font-weight: 650; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .metric {
+      flex: 1 1 150px; min-width: 140px;
+      border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+      background: linear-gradient(180deg, #fff, #f6f9fa);
+    }
+    .metric .mv { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric .ml { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+    .chart-wrap { position: relative; height: 280px; }
+    .chart-wrap.sm { height: 240px; }
+    .data-table { font-size: 12px; }
+    .data-table th {
+      background: #f4f7f9; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+    }
+    .pipe { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pipe .step {
+      flex: 1 1 140px; min-width: 130px;
+      border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #fafbfc;
+    }
+    .pipe .step strong { display: block; color: var(--teal-d); font-size: 12px; margin-bottom: 2px; }
+    .pipe .step .t { font-size: 11px; color: var(--muted); font-family: "IBM Plex Mono", monospace; }
+    .pipe .step .d { font-size: 11px; margin-top: 4px; color: var(--ink); }
+    .empty {
+      text-align: center; padding: 48px 20px; color: var(--muted);
+    }
+    .empty h3 { color: var(--ink); margin-top: 0; }
+    .mono { font-family: "IBM Plex Mono", monospace; font-size: 11px; }
+    pre.raw {
+      max-height: 360px; overflow: auto; background: #0f1c27; color: #cfe0ea;
+      border-radius: 8px; padding: 12px; font-size: 11px; font-family: "IBM Plex Mono", monospace;
+    }
+    .dash-split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    @media (max-width: 1100px) {
+      .dash-split { grid-template-columns: 1fr; }
+      .rail { width: 200px; flex-basis: 200px; }
+    }
+    @media (max-width: 800px) {
+      .rail { display: none; }
+    }
+    @media print {
+      .rail, .top, .tabs, .no-print { display: none !important; }
+      .workspace { padding: 0; overflow: visible; }
+      body { overflow: visible; background: #fff; }
+      .app, .main { display: block; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail no-print">
+      <div class="rail-brand">
+        <span class="mark"></span>
+        <h1>ACIP Insight</h1>
+        <div class="env">Reporting · Local</div>
+      </div>
+      <nav class="rail-nav">
+        <div class="sec">Workspace</div>
+        <button type="button" class="nav-btn active" data-view="dashboard"><span class="glyphicon glyphicon-dashboard"></span>Dashboard</button>
+        <button type="button" class="nav-btn" data-view="catalog"><span class="glyphicon glyphicon-th-list"></span>Report catalog</button>
+        <button type="button" class="nav-btn" data-view="runs"><span class="glyphicon glyphicon-time"></span>Run history</button>
+        <div class="sec">Output</div>
+        <button type="button" class="nav-btn" data-view="viewer" id="navViewer" disabled><span class="glyphicon glyphicon-stats"></span>Open report</button>
+        <div class="sec">System</div>
+        <button type="button" class="nav-btn" data-view="pipeline"><span class="glyphicon glyphicon-random"></span>Pipeline health</button>
+      </nav>
+      <div class="rail-foot">
+        <span class="dot" id="rabbitDot"></span><span id="rabbitFoot">RabbitMQ…</span>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="top no-print">
+        <div class="crumb" id="crumb"><strong>Dashboard</strong> · Overview</div>
+        <div class="top-actions">
+          <button type="button" class="btn btn-default btn-sm" onclick="refreshAll()"><span class="glyphicon glyphicon-refresh"></span> Refresh</button>
+          <a class="btn btn-default btn-sm" href="http://localhost:9000/" target="_blank" rel="noopener">Open ACIP</a>
+          <button type="button" class="btn btn-primary btn-sm" onclick="go('catalog')">New report run</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="view">
+          <div class="kpi-row">
+            <div class="kpi teal"><div class="v" id="sQueued">—</div><div class="l">Queued</div></div>
+            <div class="kpi amber"><div class="v" id="sProcessing">—</div><div class="l">Processing</div></div>
+            <div class="kpi ink"><div class="v" id="sCompleted">—</div><div class="l">Completed</div></div>
+            <div class="kpi coral"><div class="v" id="sFailed">—</div><div class="l">Failed</div></div>
+          </div>
+          <div class="dash-split">
+            <div class="panel-x">
+              <div class="panel-x-hd">
+                <span>Quick run</span>
+                <button class="btn btn-xs btn-link" onclick="go('catalog')">View all</button>
+              </div>
+              <div class="panel-x-bd" id="dashCatalog"></div>
+            </div>
+            <div class="panel-x">
+              <div class="panel-x-hd">
+                <span>Latest runs</span>
+                <button class="btn btn-xs btn-link" onclick="go('runs')">History</button>
+              </div>
+              <div class="panel-x-bd tight">
+                <table class="table table-condensed runs-table" id="dashRuns"><thead>
+                  <tr><th>Report</th><th>Status</th><th>When</th></tr>
+                </thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="panel-x">
+            <div class="panel-x-hd">How this platform works</div>
+            <div class="panel-x-bd" style="font-size:13px;color:var(--muted);line-height:1.55;">
+              <strong style="color:var(--ink);">Generate</strong> queues a lightweight command on RabbitMQ
+              (<code>q.reports.generate</code>. The <strong style="color:var(--ink);">worker</strong> reads live ApexInsurance data,
+              then posts the snapshot into this platform for visualisation. ACIP only links here — core screens stay unchanged.
+            </div>
+          </div>
+        </div>
+
+        <!-- CATALOG -->
+        <div id="view-catalog" class="view" style="display:none;">
+          <div style="margin-bottom:12px;">
+            <input id="catalogFilter" class="form-control" style="max-width:320px;" placeholder="Filter reports…" oninput="renderCatalog()" />
+          </div>
+          <div class="cat-grid" id="catalogGrid"></div>
+        </div>
+
+        <!-- RUNS -->
+        <div id="view-runs" class="view" style="display:none;">
+          <div class="panel-x">
+            <div class="panel-x-hd">
+              <span>Run history</span>
+              <span class="text-muted" style="font-weight:400;font-size:12px;" id="runsCount"></span>
+            </div>
+            <div class="panel-x-bd tight">
+              <table class="table table-hover runs-table" id="runsTable">
+                <thead><tr><th>Job</th><th>Report</th><th>Category</th><th>Status</th><th>Summary</th><th>Queued (UTC)</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PIPELINE -->
+        <div id="view-pipeline" class="view" style="display:none;">
+          <div class="panel-x">
+            <div class="panel-x-hd">Integration pipeline</div>
+            <div class="panel-x-bd" id="pipelineBody"></div>
+          </div>
+        </div>
+
+        <!-- VIEWER -->
+        <div id="view-viewer" class="view" style="display:none;">
+          <div id="viewerEmpty" class="panel-x"><div class="empty">
+            <h3>No report open</h3>
+            <p>Generate a report from the catalog, or open one from run history.</p>
+            <button class="btn btn-primary" onclick="go('catalog')">Go to catalog</button>
+          </div></div>
+          <div id="viewerReady" style="display:none;">
+            <div class="report-hero">
+              <div class="row">
+                <div class="col-sm-9">
+                  <div class="tag" style="background:rgba(255,255,255,.15);color:#fff;" id="vhCat">—</div>
+                  <h2 id="vhTitle">—</h2>
+                  <div id="vhSummary" style="opacity:.92;font-size:13px;margin-top:4px;"></div>
+                  <div class="meta" id="vhMeta"></div>
+                </div>
+                <div class="col-sm-3 text-right no-print" style="padding-top:8px;">
+                  <button class="btn btn-default btn-sm" onclick="window.print()"><span class="glyphicon glyphicon-print"></span> Print</button>
+                  <button class="btn btn-default btn-sm" onclick="go('runs')">History</button>
+                </div>
+              </div>
+            </div>
+            <div class="tabs no-print">
+              <button type="button" class="tab active" data-tab="overview">Overview</button>
+              <button type="button" class="tab" data-tab="charts">Charts</button>
+              <button type="button" class="tab" data-tab="data">Data</button>
+              <button type="button" class="tab" data-tab="pipeline">Pipeline</button>
+              <button type="button" class="tab" data-tab="export">Export</button>
+            </div>
+            <div class="tab-pane active" id="tab-overview"></div>
+            <div class="tab-pane" id="tab-charts"></div>
+            <div class="tab-pane" id="tab-data"></div>
+            <div class="tab-pane" id="tab-pipeline"></div>
+            <div class="tab-pane" id="tab-export"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var API = '';
+    var state = {
+      view: 'dashboard',
+      catalog: [],
+      jobs: [],
+      health: null,
+      selectedJob: null,
+      jobDetail: null,
+      tab: 'overview'
+    };
+    var charts = [];
+    var pollTimer = null;
+
+    function money(n) {
+      if (n == null || n === '') return '—';
+      return '$' + Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    }
+    function num(n) {
+      if (n == null) return '—';
+      return Number(n).toLocaleString();
+    }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+    function labelKey(k) {
+      return String(k).replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); });
+    }
+    function stClass(s) {
+      s = (s || '').toLowerCase();
+      if (s === 'completed') return 'st-c';
+      if (s === 'failed') return 'st-f';
+      if (s === 'processing') return 'st-p';
+      return 'st-q';
+    }
+    function palette(i) {
+      var c = ['#0a7a74', '#c45c3a', '#2f5d8c', '#1b7a4c', '#8b5e3c', '#5c6b7a', '#b08d57', '#3d7ea6'];
+      return c[i % c.length];
+    }
+    function destroyCharts() {
+      charts.forEach(function (c) { try { c.destroy(); } catch (e) {} });
+      charts = [];
+    }
+
+    /* —— Navigation —— */
+    document.querySelectorAll('.nav-btn[data-view]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (btn.disabled) return;
+        go(btn.getAttribute('data-view'));
+      });
+    });
+    document.querySelectorAll('.tab[data-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.tab = btn.getAttribute('data-tab');
+        activateTab();
+        if (state.tab === 'charts' && state.jobDetail && state.jobDetail.Result) {
+          setTimeout(function () { mountCharts(state.jobDetail.Result); }, 20);
+        }
+      });
+    });
+
+    function go(view) {
+      state.view = view;
+      document.querySelectorAll('.nav-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-view') === view);
+      });
+      document.querySelectorAll('.view').forEach(function (v) { v.style.display = 'none'; });
+      var el = document.getElementById('view-' + view);
+      if (el) el.style.display = 'block';
+
+      var titles = {
+        dashboard: ['Dashboard', 'Overview'],
+        catalog: ['Report catalog', 'Choose a report to generate'],
+        runs: ['Run history', 'All async jobs'],
+        pipeline: ['Pipeline health', 'RabbitMQ + ingest'],
+        viewer: ['Open report', state.jobDetail ? state.jobDetail.ReportName : 'Viewer']
+      };
+      var t = titles[view] || ['ACIP Insight', ''];
+      document.getElementById('crumb').innerHTML = '<strong>' + esc(t[0]) + '</strong> · ' + esc(t[1]);
+
+      if (view === 'viewer' && state.jobDetail && state.tab === 'charts' && state.jobDetail.Result) {
+        setTimeout(function () { mountCharts(state.jobDetail.Result); }, 20);
+      }
+    }
+
+    function activateTab() {
+      document.querySelectorAll('.tab').forEach(function (t) {
+        t.classList.toggle('active', t.getAttribute('data-tab') === state.tab);
+      });
+      document.querySelectorAll('.tab-pane').forEach(function (p) {
+        p.classList.toggle('active', p.id === 'tab-' + state.tab);
+      });
+    }
+
+    /* —— Data load —— */
+    function refreshAll() {
+      return Promise.all([loadHealth(), loadCatalog(), loadJobs()]);
+    }
+
+    function loadHealth() {
+      return fetch(API + '/api/health').then(function (r) { return r.json(); }).then(function (h) {
+        state.health = h;
+        document.getElementById('sQueued').textContent = h.jobs.queued;
+        document.getElementById('sProcessing').textContent = h.jobs.processing;
+        document.getElementById('sCompleted').textContent = h.jobs.completed;
+        document.getElementById('sFailed').textContent = h.jobs.failed;
+        var ok = h.rabbit && h.rabbit.connected;
+        document.getElementById('rabbitDot').className = 'dot' + (ok ? '' : ' off');
+        document.getElementById('rabbitFoot').textContent = ok
+          ? (h.rabbit.host + ':' + h.rabbit.port + ' · ' + h.rabbit.queue)
+          : ('Offline · ' + (h.rabbit.error || 'check service'));
+        renderPipeline();
+      }).catch(function () {
+        document.getElementById('rabbitDot').className = 'dot off';
+        document.getElementById('rabbitFoot').textContent = 'API unreachable';
+      });
+    }
+
+    function loadCatalog() {
+      return fetch(API + '/api/catalog').then(function (r) { return r.json(); }).then(function (d) {
+        state.catalog = d.items || [];
+        renderCatalog();
+        renderDashCatalog();
+      });
+    }
+
+    function loadJobs() {
+      return fetch(API + '/api/jobs').then(function (r) { return r.json(); }).then(function (d) {
+        state.jobs = d.items || [];
+        renderRuns();
+        renderDashRuns();
+      });
+    }
+
+    function renderCatalog() {
+      var q = (document.getElementById('catalogFilter').value || '').toLowerCase();
+      var host = document.getElementById('catalogGrid');
+      host.innerHTML = '';
+      state.catalog.filter(function (item) {
+        if (!q) return true;
+        return (item.Name + ' ' + item.Category + ' ' + item.Description + ' ' + item.ReportCode).toLowerCase().indexOf(q) >= 0;
+      }).forEach(function (item) {
+        var div = document.createElement('div');
+        div.className = 'cat-card';
+        div.innerHTML =
+          '<div class="tag">' + esc(item.Category) + '</div>' +
+          '<h3>' + esc(item.Name) + '</h3>' +
+          '<p>' + esc(item.Description) + '</p>' +
+          '<div class="actions">' +
+            '<button class="btn btn-primary btn-sm">Generate</button>' +
+            '<span class="mono text-muted" style="align-self:center;">' + esc(item.ReportCode) + '</span>' +
+          '</div>';
+        div.querySelector('button').onclick = function () { generate(item.ReportCode); };
+        host.appendChild(div);
+      });
+    }
+
+    function renderDashCatalog() {
+      var host = document.getElementById('dashCatalog');
+      host.innerHTML = '';
+      state.catalog.slice(0, 4).forEach(function (item) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);';
+        row.innerHTML = '<div><strong style="font-size:13px;">' + esc(item.Name) + '</strong>' +
+          '<div class="text-muted" style="font-size:11px;">' + esc(item.Category) + '</div></div>' +
+          '<button class="btn btn-xs btn-primary">Run</button>';
+        row.querySelector('button').onclick = function () { generate(item.ReportCode); };
+        host.appendChild(row);
+      });
+    }
+
+    function renderRuns() {
+      var tb = document.querySelector('#runsTable tbody');
+      tb.innerHTML = '';
+      document.getElementById('runsCount').textContent = state.jobs.length + ' jobs';
+      state.jobs.forEach(function (j) {
+        var tr = document.createElement('tr');
+        if (state.selectedJob === j.JobKey) tr.className = 'active';
+        tr.innerHTML =
+          '<td class="mono">' + esc(j.JobKey) + '</td>' +
+          '<td><strong>' + esc(j.ReportName) + '</strong></td>' +
+          '<td>' + esc(j.Category) + '</td>' +
+          '<td><span class="st ' + stClass(j.StatusCode) + '">' + esc(j.StatusCode) + '</span></td>' +
+          '<td style="max-width:240px;">' + esc(j.SummaryText || j.ErrorMessage || '—') + '</td>' +
+          '<td class="mono">' + esc((j.QueuedAtUtc || '').replace('T', ' ').substring(0, 19)) + '</td>';
+        tr.onclick = function () { openJob(j.JobKey); };
+        tb.appendChild(tr);
+      });
+    }
+
+    function renderDashRuns() {
+      var tb = document.querySelector('#dashRuns tbody');
+      tb.innerHTML = '';
+      state.jobs.slice(0, 6).forEach(function (j) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + esc(j.ReportName) + '</strong><div class="mono text-muted">' + esc(j.JobKey) + '</div></td>' +
+          '<td><span class="st ' + stClass(j.StatusCode) + '">' + esc(j.StatusCode) + '</span></td>' +
+          '<td class="mono">' + esc((j.QueuedAtUtc || '').replace('T', ' ').substring(11, 19)) + '</td>';
+        tr.onclick = function () { openJob(j.JobKey); };
+        tb.appendChild(tr);
+      });
+      if (!state.jobs.length) {
+        tb.innerHTML = '<tr><td colspan="3" class="text-muted text-center">No runs yet</td></tr>';
+      }
+    }
+
+    function renderPipeline() {
+      var h = state.health;
+      if (!h) {
+        document.getElementById('pipelineBody').innerHTML = '<p class="text-muted">Loading…</p>';
+        return;
+      }
+      var ok = h.rabbit.connected;
+      document.getElementById('pipelineBody').innerHTML =
+        '<div class="kpi-row">' +
+          '<div class="kpi ' + (ok ? 'teal' : 'coral') + '"><div class="v">' + (ok ? 'UP' : 'DOWN') + '</div><div class="l">RabbitMQ</div></div>' +
+          '<div class="kpi ink"><div class="v">' + esc(h.rabbit.queue) + '</div><div class="l">Queue</div></div>' +
+          '<div class="kpi ink"><div class="v">' + esc(h.catalogCount) + '</div><div class="l">Catalog reports</div></div>' +
+        '</div>' +
+        '<p style="font-size:13px;line-height:1.55;color:var(--muted);">' +
+          '<strong style="color:var(--ink);">Path:</strong> Portal Generate → publish <code>commands.reports.generate</code> → ' +
+          'worker reads LocalDB → <code>POST /api/internal/ingest</code> → visualisation.<br/>' +
+          'Broker: <span class="mono">' + esc(h.rabbit.host) + ':' + esc(h.rabbit.port) + '</span> · Exchange <span class="mono">' +
+          esc(h.rabbit.exchange) + '</span>' +
+          (ok ? '' : '<br/><span style="color:var(--coral);">Error: ' + esc(h.rabbit.error || 'n/a') + '</span>') +
+        '</p>';
+    }
+
+    /* —— Generate / open —— */
+    function generate(code) {
+      fetch(API + '/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reportCode: code, requestedBy: 'insight-portal' })
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { alert(x.j.error || 'Generate failed'); return; }
+          openJob(x.j.jobKey);
+          if (pollTimer) clearInterval(pollTimer);
+          var n = 0;
+          pollTimer = setInterval(function () {
+            n++;
+            openJob(x.j.jobKey, true);
+            loadHealth();
+            loadJobs();
+            if (n > 28) clearInterval(pollTimer);
+          }, 1300);
+        });
+    }
+
+    function openJob(jobKey, quiet) {
+      state.selectedJob = jobKey;
+      document.getElementById('navViewer').disabled = false;
+      fetch(API + '/api/jobs/' + encodeURIComponent(jobKey))
+        .then(function (r) { return r.json(); })
+        .then(function (job) {
+          state.jobDetail = job;
+          renderViewer(job, quiet);
+          go('viewer');
+          if (job.StatusCode === 'Completed' || job.StatusCode === 'Failed') {
+            if (pollTimer) clearInterval(pollTimer);
+          }
+        });
+    }
+
+    function renderViewer(job, quiet) {
+      destroyCharts();
+      document.getElementById('viewerEmpty').style.display = 'none';
+      document.getElementById('viewerReady').style.display = 'block';
+
+      document.getElementById('vhCat').textContent = job.Category || 'ACIP';
+      document.getElementById('vhTitle').textContent = job.ReportName || 'Report';
+      document.getElementById('vhSummary').textContent = job.SummaryText || (quiet ? 'Running via RabbitMQ…' : 'Waiting for completion');
+      document.getElementById('vhMeta').innerHTML =
+        '<span>Status <strong>' + esc(job.StatusCode) + '</strong></span>' +
+        '<span class="mono">' + esc(job.JobKey) + '</span>' +
+        '<span>Attempts ' + esc(job.AttemptCount) + '</span>' +
+        '<span class="mono">' + esc(job.CorrelationId || '') + '</span>';
+
+      var result = job.Result;
+      document.getElementById('tab-overview').innerHTML = buildOverview(job, result);
+      document.getElementById('tab-charts').innerHTML = buildChartsPane(result);
+      document.getElementById('tab-data').innerHTML = buildDataPane(result);
+      document.getElementById('tab-pipeline').innerHTML = buildPipelinePane(job);
+      document.getElementById('tab-export').innerHTML = buildExportPane(job, result);
+
+      state.tab = 'overview';
+      activateTab();
+      if (result) setTimeout(function () { /* charts on demand */ }, 0);
+    }
+
+    function buildOverview(job, result) {
+      if (job.ErrorMessage) {
+        return '<div class="alert alert-danger">' + esc(job.ErrorMessage) + '</div>';
+      }
+      if (!result) {
+        return '<div class="panel-x"><div class="panel-x-bd"><div class="empty" style="padding:28px;">' +
+          '<h3>Building report</h3><p>Command is on the queue. Worker will ingest ACIP data shortly.</p></div></div></div>';
+      }
+      var html = '<div class="panel-x"><div class="panel-x-hd">Key metrics</div><div class="panel-x-bd"><div class="metric-grid">';
+      var totals = result.totals || {};
+      Object.keys(totals).forEach(function (k) {
+        var v = totals[k];
+        var display = (typeof v === 'number' && /premium|balance|reserved|paid|incurred|gross|commission|net|amount/i.test(k))
+          ? money(v) : num(v);
+        html += '<div class="metric"><div class="mv">' + display + '</div><div class="ml">' + esc(labelKey(k)) + '</div></div>';
+      });
+      html += '</div></div></div>';
+      html += '<div class="panel-x"><div class="panel-x-hd">At a glance</div><div class="panel-x-bd" style="font-size:13px;color:var(--muted);">';
+      html += 'Source <strong style="color:var(--ink);">' + esc(result.source || 'ApexInsurance') + '</strong>';
+      if (result.generatedAtUtc) html += ' · Generated <span class="mono">' + esc(String(result.generatedAtUtc).replace('T', ' ').substring(0, 19)) + 'Z</span>';
+      if (result.binderCode) html += ' · Binder <span class="mono">' + esc(result.binderCode) + '</span>';
+      html += '<div style="margin-top:10px;">Open the <strong style="color:var(--ink);">Charts</strong> and <strong style="color:var(--ink);">Data</strong> tabs for full visualisation.</div>';
+      html += '</div></div>';
+      return html;
+    }
+
+    function buildChartsPane(result) {
+      if (!result) return '<div class="empty">Charts available when the run completes.</div>';
+      return '<div class="row">' +
+        '<div class="col-md-6"><div class="panel-x"><div class="panel-x-hd">Primary</div><div class="panel-x-bd"><div class="chart-wrap"><canvas id="chartPrimary"></canvas></div></div></div></div>' +
+        '<div class="col-md-6"><div class="panel-x"><div class="panel-x-hd">Secondary</div><div class="panel-x-bd"><div class="chart-wrap"><canvas id="chartSecondary"></canvas></div></div></div></div>' +
+        '</div>';
+    }
+
+    function buildDataPane(result) {
+      if (!result) return '<div class="empty">Data tables appear after ingest.</div>';
+      var html = '';
+      html += tableBlock('By product', result.byProduct, [['productCode','Product'],['productName','Name'],['policyCount','Policies','num'],['writtenPremium','Premium','money']]);
+      html += tableBlock('By broker', result.byBroker, [['brokerCode','Broker'],['brokerName','Name'],['policyCount','Policies','num'],['writtenPremium','Premium','money']]);
+      html += tableBlock('Top policies', result.topPolicies, [['policyNumber','Policy'],['insured','Insured'],['status','Status'],['writtenPremium','Premium','money']]);
+      html += tableBlock('Claims', result.claims, [['claimNumber','Claim'],['insured','Insured'],['status','Status'],['reserved','Reserved','money'],['paid','Paid','money']]);
+      html += tableBlock('Status mix', result.byStatus, [['status','Status'],['count','Count','num']]);
+      html += tableBlock('UW queue', result.queue, [['submissionNumber','Submission'],['insured','Insured'],['status','Status'],['productCode','Product']]);
+      html += tableBlock('Brokers', result.brokers, [['brokerCode','Broker'],['brokerName','Name'],['policyCount','Policies','num'],['writtenPremium','Premium','money']]);
+      html += tableBlock('Aging buckets', result.buckets, [['bucket','Bucket'],['invoiceCount','Invoices','num'],['balance','Balance','money']]);
+      html += tableBlock('Invoices', result.invoices, [['invoiceNumber','Invoice'],['customer','Customer'],['balanceDue','Balance','money']]);
+      html += tableBlock('Bordereaux lines', result.lines, [['externalPolicyId','Policy'],['insuredName','Insured'],['grossPremium','Gross','money'],['netToCarrier','Net','money']]);
+      html += tableBlock('SLA tasks', result.tasks, [['taskId','Id'],['title','Task'],['status','Status'],['breached','Breached']]);
+      html += tableBlock('OCR jobs', result.jobs, [['ocrJobId','Id'],['title','Title'],['status','Status'],['confidence','Confidence']]);
+      return html || '<div class="empty">No tabular sections in this report.</div>';
+    }
+
+    function tableBlock(title, rows, cols) {
+      if (!rows || !rows.length) return '';
+      var html = '<div class="panel-x"><div class="panel-x-hd">' + esc(title) + ' <span class="text-muted" style="font-weight:400;">(' + rows.length + ')</span></div>';
+      html += '<div class="panel-x-bd tight"><div class="table-responsive"><table class="table table-condensed table-striped data-table"><thead><tr>';
+      cols.forEach(function (c) { html += '<th>' + esc(c[1]) + '</th>'; });
+      html += '</tr></thead><tbody>';
+      rows.slice(0, 50).forEach(function (row) {
+        html += '<tr>';
+        cols.forEach(function (c) {
+          var val = row[c[0]];
+          if (c[2] === 'money') val = money(val);
+          else if (c[2] === 'num') val = num(val);
+          else if (typeof val === 'boolean') val = val ? 'Yes' : 'No';
+          html += '<td>' + esc(val) + '</td>';
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table></div></div></div>';
+      return html;
+    }
+
+    function buildPipelinePane(job) {
+      var html = '<div class="panel-x"><div class="panel-x-hd">Delivery timeline</div><div class="panel-x-bd"><div class="pipe">';
+      (job.DeliveryLog || []).forEach(function (e) {
+        html += '<div class="step"><strong>' + esc(e.eventCode) + '</strong>' +
+          '<div class="t">' + esc((e.atUtc || '').replace('T', ' ').substring(0, 19)) + 'Z</div>' +
+          (e.detail ? '<div class="d">' + esc(e.detail) + '</div>' : '') + '</div>';
+      });
+      html += '</div></div></div>';
+      return html;
+    }
+
+    function buildExportPane(job, result) {
+      var html = '<div class="panel-x"><div class="panel-x-hd">Export &amp; share</div><div class="panel-x-bd">';
+      html += '<p style="font-size:13px;color:var(--muted);">Print a board pack, or download the snapshot JSON stored after RabbitMQ ingest.</p>';
+      html += '<button class="btn btn-default" onclick="window.print()"><span class="glyphicon glyphicon-print"></span> Print / PDF</button> ';
+      if (result) {
+        html += '<button class="btn btn-primary" id="btnDlJson"><span class="glyphicon glyphicon-download-alt"></span> Download JSON</button>';
+      }
+      html += '<hr/><pre class="raw">' + esc(JSON.stringify({ jobKey: job.JobKey, reportCode: job.ReportCode, status: job.StatusCode, result: result }, null, 2)) + '</pre>';
+      html += '</div></div>';
+      setTimeout(function () {
+        var b = document.getElementById('btnDlJson');
+        if (!b || !result) return;
+        b.onclick = function () {
+          var blob = new Blob([JSON.stringify(result, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = (job.JobKey || 'report') + '.json';
+          a.click();
+        };
+      }, 0);
+      return html;
+    }
+
+    function mountCharts(result) {
+      destroyCharts();
+      var primary = document.getElementById('chartPrimary');
+      var secondary = document.getElementById('chartSecondary');
+      if (!primary) return;
+
+      if (result.byProduct && result.byProduct.length) {
+        doughnut(primary, result.byProduct.map(function (x) { return x.productCode; }), result.byProduct.map(function (x) { return x.writtenPremium; }), 'Written premium by product');
+      } else if (result.byStatus && result.byStatus.length) {
+        doughnut(primary, result.byStatus.map(function (x) { return x.status; }), result.byStatus.map(function (x) { return x.count; }), 'Count by status');
+      } else if (result.buckets && result.buckets.length) {
+        bar(primary, result.buckets.map(function (x) { return x.bucket; }), result.buckets.map(function (x) { return x.balance; }), 'AR by aging bucket');
+      } else if (result.brokers && result.brokers.length) {
+        bar(primary, result.brokers.slice(0, 8).map(function (x) { return x.brokerCode; }), result.brokers.slice(0, 8).map(function (x) { return x.writtenPremium; }), 'Broker production');
+      } else if (result.claims && result.claims.length) {
+        bar(primary, result.claims.slice(0, 8).map(function (x) { return x.claimNumber; }), result.claims.slice(0, 8).map(function (x) { return x.reserved; }), 'Top claim reserves');
+      } else if (result.lines && result.lines.length) {
+        bar(primary, result.lines.slice(0, 8).map(function (x) { return x.externalPolicyId; }), result.lines.slice(0, 8).map(function (x) { return x.grossPremium; }), 'Bordereaux gross');
+      }
+
+      if (!secondary) return;
+      if (result.byBroker && result.byBroker.length) {
+        bar(secondary, result.byBroker.slice(0, 8).map(function (x) { return x.brokerCode; }), result.byBroker.slice(0, 8).map(function (x) { return x.writtenPremium; }), 'Premium by broker');
+      } else if (result.buckets && result.buckets.length) {
+        doughnut(secondary, result.buckets.map(function (x) { return x.bucket; }), result.buckets.map(function (x) { return x.invoiceCount; }), 'Invoice count');
+      } else if (result.claims && result.totals) {
+        doughnut(secondary, ['Reserved', 'Paid', 'Incurred'], [result.totals.reserved || 0, result.totals.paid || 0, result.totals.incurred || 0], 'Claims financials');
+      } else if (result.lines && result.totals) {
+        doughnut(secondary, ['Gross', 'Commission', 'Net'], [result.totals.grossPremium || 0, result.totals.commission || 0, result.totals.netToCarrier || 0], 'Bordereaux split');
+      } else if (result.byProduct && result.byProduct.length) {
+        bar(secondary, result.byProduct.map(function (x) { return x.productCode; }), result.byProduct.map(function (x) { return x.policyCount; }), 'Policy count by product');
+      }
+    }
+
+    function doughnut(canvas, labels, values, title) {
+      charts.push(new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: labels, datasets: [{ data: values, backgroundColor: labels.map(function (_, i) { return palette(i); }), borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }, title: { display: true, text: title, font: { size: 13, weight: '600' } } } }
+      }));
+    }
+    function bar(canvas, labels, values, title) {
+      charts.push(new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: { labels: labels, datasets: [{ data: values, backgroundColor: labels.map(function (_, i) { return palette(i); }), borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: title, font: { size: 13, weight: '600' } } }, scales: { x: { ticks: { font: { size: 10 }, maxRotation: 40 } }, y: { ticks: { font: { size: 10 } } } } }
+      }));
+    }
+
+    refreshAll();
+    setInterval(loadHealth, 8000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<div class="acip-policy-detail">
+  <div class="page-header clearfix">
+    <h1>
+      <i class="glyphicon glyphicon-file"></i>
+      Policy Detail
+    </h1>
+    <p class="text-muted">
+    </p>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back to policies
+    </button>
+    <button type="button" class="btn btn-default pull-right" style="margin-right:8px;"
+            ng-click="vm.refresh()" ng-disabled="vm.isLoading">
+      <i class="glyphicon glyphicon-refresh"></i> Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-danger" ng-if="vm.actionError">{{ vm.actionError }}</div>
+  <div class="alert alert-success" ng-if="vm.actionSuccess">{{ vm.actionSuccess }}</div>
+  <div class="text-center" ng-if="vm.isLoading" style="padding:40px;">
+    <i class="glyphicon glyphicon-refresh gly-spin"></i> Loading policy…
+  </div>
+
+  <div ng-if="!vm.isLoading && vm.policy">
+    <div class="panel panel-default">
+      <div class="panel-heading clearfix">
+        <h3 class="panel-title pull-left">
+          {{ vm.policy.policyNumber }}
+          <span class="label"
+                ng-class="{
+                  'label-success': vm.policy.status === 'Active' || vm.policy.status === 'InForce',
+                  'label-warning': vm.policy.status === 'Pending' || vm.policy.status === 'Bound',
+                  'label-danger': vm.policy.status === 'Cancelled' || vm.policy.status === 'Canceled' || vm.policy.status === 'Expired',
+                  'label-info': vm.policy.status !== 'Active' && vm.policy.status !== 'InForce' && vm.policy.status !== 'Pending' && vm.policy.status !== 'Bound' && vm.policy.status !== 'Cancelled' && vm.policy.status !== 'Canceled' && vm.policy.status !== 'Expired'
+                }"
+                style="margin-left:8px;">{{ vm.policy.status }}</span>
+          <span class="label label-default" style="margin-left:4px;">{{ vm.policy.lineOfBusiness }}</span>
+        </h3>
+        <div class="pull-right btn-group">
+          <button type="button" class="btn btn-xs btn-default" ng-click="vm.goCompare()">Compare</button>
+          <button type="button" class="btn btn-xs btn-primary" ng-if="vm.isActiveLike()" ng-click="vm.goEndorse()">Mid-term adjust</button>
+          <button type="button" class="btn btn-xs btn-success" ng-if="vm.isActiveLike()" ng-click="vm.showRenew = !vm.showRenew; vm.showCancel=false">Renew</button>
+          <button type="button" class="btn btn-xs btn-warning" ng-if="vm.isActiveLike()" ng-click="vm.showCancel = !vm.showCancel; vm.showRenew=false">Cancel</button>
+          <button type="button" class="btn btn-xs btn-info" ng-if="vm.isCancelled()" ng-click="vm.reinstate()" ng-disabled="vm.isSaving">Reinstate</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form class="well well-sm" ng-if="vm.showRenew" ng-submit="vm.renew()">
+          <strong>Renew policy</strong>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-sm-4"><label class="small">New effective</label><input type="date" class="form-control input-sm" ng-model="vm.renewForm.newEffectiveDate" /></div>
+            <div class="col-sm-4"><label class="small">New expiration</label><input type="date" class="form-control input-sm" ng-model="vm.renewForm.newExpirationDate" /></div>
+            <div class="col-sm-4"><label class="small">Renewal premium</label><input type="number" class="form-control input-sm" min="0" step="100" ng-model="vm.renewForm.renewalPremium" /></div>
+          </div>
+          <div class="text-right" style="margin-top:8px;">
+            <button type="button" class="btn btn-default btn-sm" ng-click="vm.showRenew=false">Close</button>
+            <button type="submit" class="btn btn-success btn-sm" ng-disabled="vm.isSaving">Confirm renew</button>
+          </div>
+        </form>
+        <form class="well well-sm" ng-if="vm.showCancel" ng-submit="vm.cancel()">
+          <strong>Cancel policy</strong>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-sm-4"><label class="small">Cancellation date</label><input type="date" class="form-control input-sm" ng-model="vm.cancelForm.cancellationDate" /></div>
+            <div class="col-sm-8"><label class="small">Reason</label><input type="text" class="form-control input-sm" ng-model="vm.cancelForm.reason" /></div>
+          </div>
+          <div class="text-right" style="margin-top:8px;">
+            <button type="button" class="btn btn-default btn-sm" ng-click="vm.showCancel=false">Close</button>
+            <button type="submit" class="btn btn-warning btn-sm" ng-disabled="vm.isSaving">Confirm cancel</button>
+          </div>
+        </form>
+
+        <div class="row">
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Customer</dt>
+              <dd>
+                <a href ng-click="vm.openCustomer()">{{ vm.policy.customerName }}</a>
+                <span class="text-muted">({{ vm.policy.customerNumber }})</span>
+              </dd>
+              <dt>Broker</dt>
+              <dd>
+                <a href ng-if="vm.policy.brokerId" ng-click="vm.openBroker()">{{ vm.policy.brokerName }}</a>
+                <span ng-if="!vm.policy.brokerId">{{ vm.policy.brokerName }}</span>
+                <span class="text-muted" ng-if="vm.policy.brokerCode && vm.policy.brokerCode !== '—'">({{ vm.policy.brokerCode }})</span>
+              </dd>
+              <dt>Product</dt>
+              <dd>{{ vm.policy.productName }} <span class="text-muted">({{ vm.policy.productCode }})</span></dd>
+              <dt>Underwriter</dt>
+              <dd>{{ vm.policy.underwriterName }}</dd>
+              <dt>Billing</dt>
+              <dd>{{ vm.policy.billingFrequency }} · {{ vm.policy.currencyCode }}</dd>
+            </dl>
+          </div>
+          <div class="col-sm-6">
+            <dl class="dl-horizontal">
+              <dt>Effective</dt>
+              <dd>{{ vm.policy.effectiveDate | date:'MM/dd/yyyy' }}</dd>
+              <dt>Expiration</dt>
+              <dd>{{ vm.policy.expirationDate | date:'MM/dd/yyyy' }}</dd>
+              <dt>Cancelled</dt>
+              <dd>{{ vm.policy.cancellationDate ? (vm.policy.cancellationDate | date:'MM/dd/yyyy') : '—' }}</dd>
+              <dt>Claims</dt>
+              <dd>{{ vm.policy.claimCount }}</dd>
+              <dt>Created</dt>
+              <dd>{{ vm.policy.createdDate | date:'MM/dd/yyyy HH:mm' }}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div class="col-sm-4">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.policy.writtenPremium | currency }}</div>
+              <div class="stat-label">Written Premium</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.policy.annualPremium | currency }}</div>
+              <div class="stat-label">Annual Premium</div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="acip-stat-card">
+              <div class="stat-value">{{ vm.coverages.length }}</div>
+              <div class="stat-label">Coverages</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title">Coverages <span class="badge">{{ vm.coverages.length }}</span></h3>
+      </div>
+      <div class="panel-body">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Coverage</th>
+              <th class="text-right">Limit</th>
+              <th class="text-right">Deductible</th>
+              <th class="text-right">Premium</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="c in vm.coverages">
+              <td>{{ c.coverageCode }}</td>
+              <td>{{ c.coverageName }}</td>
+              <td class="text-right">{{ c.limitAmount | currency }}</td>
+              <td class="text-right">{{ c.deductibleAmount != null ? (c.deductibleAmount | currency) : '—' }}</td>
+              <td class="text-right">{{ c.premiumAmount | currency }}</td>
+            </tr>
+            <tr ng-if="!vm.coverages.length">
+              <td colspan="5" class="text-center text-muted">No coverages on file.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title">Policy history <span class="badge">{{ vm.versions.length }}</span></h3>
+          </div>
+          <div class="panel-body">
+            <table class="table table-striped table-condensed">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Type</th>
+                  <th>Effective</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="v in vm.versions">
+                  <td>{{ v.versionNumber }}</td>
+                  <td>{{ v.versionType }}</td>
+                  <td>{{ v.effectiveDate | date:'MM/dd/yyyy' }}</td>
+                  <td>{{ v.changeDescription }}</td>
+                </tr>
+                <tr ng-if="!vm.versions.length">
+                  <td colspan="4" class="text-center text-muted">No versions.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="panel panel-default">
+          <div class="panel-heading">
+            <h3 class="panel-title">Related claims <span class="badge">{{ vm.claims.length }}</span></h3>
+          </div>
+          <div class="panel-body">
+            <table class="table table-striped table-condensed">
+              <thead>
+                <tr>
+                  <th>Claim</th>
+                  <th>Status</th>
+                  <th>Loss</th>
+                  <th class="text-right">Incurred</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="cl in vm.claims" style="cursor:pointer;" ng-click="vm.openClaim(cl.id)">
+                  <td><a href ng-click="vm.openClaim(cl.id); $event.stopPropagation();">{{ cl.claimNumber }}</a></td>
+                  <td>{{ cl.status }}</td>
+                  <td>{{ cl.lossDate | date:'MM/dd/yyyy' }}</td>
+                  <td class="text-right">{{ cl.totalIncurred | currency }}</td>
+                </tr>
+                <tr ng-if="!vm.claims.length">
+                  <td colspan="4" class="text-center text-muted">No claims for this policy.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<div class="acip-module-create">
+  <div class="page-header clearfix">
+    <button type="button" class="btn btn-default btn-sm pull-left" ng-click="vm.back()" style="margin-right:12px;">
+      <i class="glyphicon glyphicon-arrow-left"></i> Library
+    </button>
+    <h1><i class="glyphicon glyphicon-cloud-upload"></i> Upload Document</h1>
+    <p class="text-muted">
+      Register document metadata in LocalDB (no binary storage). Opens document detail after save.
+    </p>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+
+  <form name="uploadForm" class="panel panel-default" ng-submit="vm.submit()" novalidate>
+    <div class="panel-heading">
+      <h3 class="panel-title">Document metadata</h3>
+    </div>
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-8">
+          <div class="form-group">
+            <label>Title <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="vm.form.title"
+                   maxlength="500" required placeholder="e.g. Signed policy declaration" />
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Category <span class="text-danger">*</span></label>
+            <select class="form-control" ng-model="vm.form.documentTypeCode"
+                    ng-options="c for c in vm.categories"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Choose file (optional — fills name / size / type)</label>
+        <input type="file" class="form-control"
+               onchange="angular.element(this).scope().vm.handleFile(this); angular.element(this).scope().$apply();" />
+        <p class="help-block small text-muted">
+          File bytes are not uploaded; only metadata is stored.
+        </p>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="form-group">
+            <label>File name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" ng-model="vm.form.fileName"
+                   maxlength="260" required placeholder="policy-declaration.pdf" />
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>MIME type</label>
+            <input type="text" class="form-control" ng-model="vm.form.mimeType"
+                   placeholder="application/pdf" />
+          </div>
+        </div>
+        <div class="col-sm-3">
+          <div class="form-group">
+            <label>Size (bytes)</label>
+            <input type="number" class="form-control" min="0" ng-model="vm.form.fileSizeBytes" />
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Status</label>
+            <select class="form-control" ng-model="vm.form.statusCode"
+                    ng-options="s for s in vm.statuses"></select>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Link entity type</label>
+            <select class="form-control" ng-model="vm.form.entityType"
+                    ng-options="t for t in vm.entityTypes"></select>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="form-group">
+            <label>Entity id</label>
+            <input type="number" class="form-control" min="1" ng-model="vm.form.entityId"
+                   ng-disabled="!vm.form.entityType" placeholder="e.g. policy id" />
+          </div>
+        </div>
+      </div>
+
+      <div class="checkbox">
+        <label>
+          <input type="checkbox" ng-model="vm.form.queueOcr" />
+          Queue OCR after create (Pending → simulator fills text)
+        </label>
+      </div>
+    </div>
+    <div class="panel-footer text-right">
+      <button type="button" class="btn btn-default" ng-click="vm.back()" ng-disabled="vm.isSaving">Cancel</button>
+      <button type="submit" class="btn btn-primary" ng-disabled="vm.isSaving || uploadForm.$invalid">
+        <i class="glyphicon glyphicon-cloud-upload"></i>
+        {{ vm.isSaving ? 'Saving…' : 'Register document' }}
+      </button>
+    </div>
+  </form>
+</div>

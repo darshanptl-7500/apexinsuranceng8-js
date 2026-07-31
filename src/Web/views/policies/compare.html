@@ -1,0 +1,57 @@
+<div class="acip-policy-compare">
+  <div class="page-header clearfix">
+    <h1><i class="glyphicon glyphicon-transfer"></i> Policy Comparison</h1>
+    <p class="text-muted">Side-by-side comparison of two policies.</p>
+    <button type="button" class="btn btn-default pull-right" ng-click="vm.back()">
+      <i class="glyphicon glyphicon-arrow-left"></i> Back
+    </button>
+  </div>
+
+  <div class="alert alert-danger" ng-if="vm.error">{{ vm.error }}</div>
+
+  <form class="panel panel-default" ng-submit="vm.compare()">
+    <div class="panel-body">
+      <div class="row">
+        <div class="col-sm-5">
+          <label>Left policy id</label>
+          <input type="number" class="form-control" ng-model="vm.leftId" min="1" required />
+        </div>
+        <div class="col-sm-5">
+          <label>Right policy id</label>
+          <input type="number" class="form-control" ng-model="vm.rightId" min="1" required />
+        </div>
+        <div class="col-sm-2" style="padding-top:24px;">
+          <button type="submit" class="btn btn-primary btn-block" ng-disabled="vm.isLoading">Compare</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="text-center" ng-if="vm.isLoading"><i class="glyphicon glyphicon-refresh gly-spin"></i> Comparing…</div>
+
+  <div class="panel panel-default" ng-if="!vm.isLoading && vm.diffRows.length">
+    <div class="panel-heading">
+      <h3 class="panel-title">
+        {{ vm.left.policyNumber }} vs {{ vm.right.policyNumber }}
+      </h3>
+    </div>
+    <div class="panel-body">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Left</th>
+            <th>Right</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="row in vm.diffRows" ng-class="{'warning': row.changed}">
+            <td><strong>{{ row.label }}</strong></td>
+            <td>{{ row.left }}</td>
+            <td>{{ row.right }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,531 @@
+<div class="acip-policy-details legacy-monolith" ng-controller="PoliciesDetailsController as vm">
+  <!-- FIXME(2016): copied from AS/400 green screen layout -->
+  <div class="panel panel-default section-1">
+    <div class="panel-heading"><h4 class="panel-title">Section 1 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_1_1_1</label><input class="form-control input-sm" ng-model="vm.data.s1f11" /></td>
+          <td><label>Field_1_1_2</label><input class="form-control input-sm" ng-model="vm.data.s1f12" /></td>
+          <td><label>Field_1_1_3</label><input class="form-control input-sm" ng-model="vm.data.s1f13" /></td>
+          <td><label>Field_1_1_4</label><input class="form-control input-sm" ng-model="vm.data.s1f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_1_2_1</label><input class="form-control input-sm" ng-model="vm.data.s1f21" /></td>
+          <td><label>Field_1_2_2</label><input class="form-control input-sm" ng-model="vm.data.s1f22" /></td>
+          <td><label>Field_1_2_3</label><input class="form-control input-sm" ng-model="vm.data.s1f23" /></td>
+          <td><label>Field_1_2_4</label><input class="form-control input-sm" ng-model="vm.data.s1f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_1_3_1</label><input class="form-control input-sm" ng-model="vm.data.s1f31" /></td>
+          <td><label>Field_1_3_2</label><input class="form-control input-sm" ng-model="vm.data.s1f32" /></td>
+          <td><label>Field_1_3_3</label><input class="form-control input-sm" ng-model="vm.data.s1f33" /></td>
+          <td><label>Field_1_3_4</label><input class="form-control input-sm" ng-model="vm.data.s1f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_1_4_1</label><input class="form-control input-sm" ng-model="vm.data.s1f41" /></td>
+          <td><label>Field_1_4_2</label><input class="form-control input-sm" ng-model="vm.data.s1f42" /></td>
+          <td><label>Field_1_4_3</label><input class="form-control input-sm" ng-model="vm.data.s1f43" /></td>
+          <td><label>Field_1_4_4</label><input class="form-control input-sm" ng-model="vm.data.s1f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_1_5_1</label><input class="form-control input-sm" ng-model="vm.data.s1f51" /></td>
+          <td><label>Field_1_5_2</label><input class="form-control input-sm" ng-model="vm.data.s1f52" /></td>
+          <td><label>Field_1_5_3</label><input class="form-control input-sm" ng-model="vm.data.s1f53" /></td>
+          <td><label>Field_1_5_4</label><input class="form-control input-sm" ng-model="vm.data.s1f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_1_6_1</label><input class="form-control input-sm" ng-model="vm.data.s1f61" /></td>
+          <td><label>Field_1_6_2</label><input class="form-control input-sm" ng-model="vm.data.s1f62" /></td>
+          <td><label>Field_1_6_3</label><input class="form-control input-sm" ng-model="vm.data.s1f63" /></td>
+          <td><label>Field_1_6_4</label><input class="form-control input-sm" ng-model="vm.data.s1f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-2">
+    <div class="panel-heading"><h4 class="panel-title">Section 2 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_2_1_1</label><input class="form-control input-sm" ng-model="vm.data.s2f11" /></td>
+          <td><label>Field_2_1_2</label><input class="form-control input-sm" ng-model="vm.data.s2f12" /></td>
+          <td><label>Field_2_1_3</label><input class="form-control input-sm" ng-model="vm.data.s2f13" /></td>
+          <td><label>Field_2_1_4</label><input class="form-control input-sm" ng-model="vm.data.s2f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_2_2_1</label><input class="form-control input-sm" ng-model="vm.data.s2f21" /></td>
+          <td><label>Field_2_2_2</label><input class="form-control input-sm" ng-model="vm.data.s2f22" /></td>
+          <td><label>Field_2_2_3</label><input class="form-control input-sm" ng-model="vm.data.s2f23" /></td>
+          <td><label>Field_2_2_4</label><input class="form-control input-sm" ng-model="vm.data.s2f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_2_3_1</label><input class="form-control input-sm" ng-model="vm.data.s2f31" /></td>
+          <td><label>Field_2_3_2</label><input class="form-control input-sm" ng-model="vm.data.s2f32" /></td>
+          <td><label>Field_2_3_3</label><input class="form-control input-sm" ng-model="vm.data.s2f33" /></td>
+          <td><label>Field_2_3_4</label><input class="form-control input-sm" ng-model="vm.data.s2f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_2_4_1</label><input class="form-control input-sm" ng-model="vm.data.s2f41" /></td>
+          <td><label>Field_2_4_2</label><input class="form-control input-sm" ng-model="vm.data.s2f42" /></td>
+          <td><label>Field_2_4_3</label><input class="form-control input-sm" ng-model="vm.data.s2f43" /></td>
+          <td><label>Field_2_4_4</label><input class="form-control input-sm" ng-model="vm.data.s2f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_2_5_1</label><input class="form-control input-sm" ng-model="vm.data.s2f51" /></td>
+          <td><label>Field_2_5_2</label><input class="form-control input-sm" ng-model="vm.data.s2f52" /></td>
+          <td><label>Field_2_5_3</label><input class="form-control input-sm" ng-model="vm.data.s2f53" /></td>
+          <td><label>Field_2_5_4</label><input class="form-control input-sm" ng-model="vm.data.s2f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_2_6_1</label><input class="form-control input-sm" ng-model="vm.data.s2f61" /></td>
+          <td><label>Field_2_6_2</label><input class="form-control input-sm" ng-model="vm.data.s2f62" /></td>
+          <td><label>Field_2_6_3</label><input class="form-control input-sm" ng-model="vm.data.s2f63" /></td>
+          <td><label>Field_2_6_4</label><input class="form-control input-sm" ng-model="vm.data.s2f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-3">
+    <div class="panel-heading"><h4 class="panel-title">Section 3 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_3_1_1</label><input class="form-control input-sm" ng-model="vm.data.s3f11" /></td>
+          <td><label>Field_3_1_2</label><input class="form-control input-sm" ng-model="vm.data.s3f12" /></td>
+          <td><label>Field_3_1_3</label><input class="form-control input-sm" ng-model="vm.data.s3f13" /></td>
+          <td><label>Field_3_1_4</label><input class="form-control input-sm" ng-model="vm.data.s3f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_3_2_1</label><input class="form-control input-sm" ng-model="vm.data.s3f21" /></td>
+          <td><label>Field_3_2_2</label><input class="form-control input-sm" ng-model="vm.data.s3f22" /></td>
+          <td><label>Field_3_2_3</label><input class="form-control input-sm" ng-model="vm.data.s3f23" /></td>
+          <td><label>Field_3_2_4</label><input class="form-control input-sm" ng-model="vm.data.s3f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_3_3_1</label><input class="form-control input-sm" ng-model="vm.data.s3f31" /></td>
+          <td><label>Field_3_3_2</label><input class="form-control input-sm" ng-model="vm.data.s3f32" /></td>
+          <td><label>Field_3_3_3</label><input class="form-control input-sm" ng-model="vm.data.s3f33" /></td>
+          <td><label>Field_3_3_4</label><input class="form-control input-sm" ng-model="vm.data.s3f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_3_4_1</label><input class="form-control input-sm" ng-model="vm.data.s3f41" /></td>
+          <td><label>Field_3_4_2</label><input class="form-control input-sm" ng-model="vm.data.s3f42" /></td>
+          <td><label>Field_3_4_3</label><input class="form-control input-sm" ng-model="vm.data.s3f43" /></td>
+          <td><label>Field_3_4_4</label><input class="form-control input-sm" ng-model="vm.data.s3f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_3_5_1</label><input class="form-control input-sm" ng-model="vm.data.s3f51" /></td>
+          <td><label>Field_3_5_2</label><input class="form-control input-sm" ng-model="vm.data.s3f52" /></td>
+          <td><label>Field_3_5_3</label><input class="form-control input-sm" ng-model="vm.data.s3f53" /></td>
+          <td><label>Field_3_5_4</label><input class="form-control input-sm" ng-model="vm.data.s3f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_3_6_1</label><input class="form-control input-sm" ng-model="vm.data.s3f61" /></td>
+          <td><label>Field_3_6_2</label><input class="form-control input-sm" ng-model="vm.data.s3f62" /></td>
+          <td><label>Field_3_6_3</label><input class="form-control input-sm" ng-model="vm.data.s3f63" /></td>
+          <td><label>Field_3_6_4</label><input class="form-control input-sm" ng-model="vm.data.s3f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-4">
+    <div class="panel-heading"><h4 class="panel-title">Section 4 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_4_1_1</label><input class="form-control input-sm" ng-model="vm.data.s4f11" /></td>
+          <td><label>Field_4_1_2</label><input class="form-control input-sm" ng-model="vm.data.s4f12" /></td>
+          <td><label>Field_4_1_3</label><input class="form-control input-sm" ng-model="vm.data.s4f13" /></td>
+          <td><label>Field_4_1_4</label><input class="form-control input-sm" ng-model="vm.data.s4f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_4_2_1</label><input class="form-control input-sm" ng-model="vm.data.s4f21" /></td>
+          <td><label>Field_4_2_2</label><input class="form-control input-sm" ng-model="vm.data.s4f22" /></td>
+          <td><label>Field_4_2_3</label><input class="form-control input-sm" ng-model="vm.data.s4f23" /></td>
+          <td><label>Field_4_2_4</label><input class="form-control input-sm" ng-model="vm.data.s4f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_4_3_1</label><input class="form-control input-sm" ng-model="vm.data.s4f31" /></td>
+          <td><label>Field_4_3_2</label><input class="form-control input-sm" ng-model="vm.data.s4f32" /></td>
+          <td><label>Field_4_3_3</label><input class="form-control input-sm" ng-model="vm.data.s4f33" /></td>
+          <td><label>Field_4_3_4</label><input class="form-control input-sm" ng-model="vm.data.s4f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_4_4_1</label><input class="form-control input-sm" ng-model="vm.data.s4f41" /></td>
+          <td><label>Field_4_4_2</label><input class="form-control input-sm" ng-model="vm.data.s4f42" /></td>
+          <td><label>Field_4_4_3</label><input class="form-control input-sm" ng-model="vm.data.s4f43" /></td>
+          <td><label>Field_4_4_4</label><input class="form-control input-sm" ng-model="vm.data.s4f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_4_5_1</label><input class="form-control input-sm" ng-model="vm.data.s4f51" /></td>
+          <td><label>Field_4_5_2</label><input class="form-control input-sm" ng-model="vm.data.s4f52" /></td>
+          <td><label>Field_4_5_3</label><input class="form-control input-sm" ng-model="vm.data.s4f53" /></td>
+          <td><label>Field_4_5_4</label><input class="form-control input-sm" ng-model="vm.data.s4f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_4_6_1</label><input class="form-control input-sm" ng-model="vm.data.s4f61" /></td>
+          <td><label>Field_4_6_2</label><input class="form-control input-sm" ng-model="vm.data.s4f62" /></td>
+          <td><label>Field_4_6_3</label><input class="form-control input-sm" ng-model="vm.data.s4f63" /></td>
+          <td><label>Field_4_6_4</label><input class="form-control input-sm" ng-model="vm.data.s4f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-5">
+    <div class="panel-heading"><h4 class="panel-title">Section 5 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_5_1_1</label><input class="form-control input-sm" ng-model="vm.data.s5f11" /></td>
+          <td><label>Field_5_1_2</label><input class="form-control input-sm" ng-model="vm.data.s5f12" /></td>
+          <td><label>Field_5_1_3</label><input class="form-control input-sm" ng-model="vm.data.s5f13" /></td>
+          <td><label>Field_5_1_4</label><input class="form-control input-sm" ng-model="vm.data.s5f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_5_2_1</label><input class="form-control input-sm" ng-model="vm.data.s5f21" /></td>
+          <td><label>Field_5_2_2</label><input class="form-control input-sm" ng-model="vm.data.s5f22" /></td>
+          <td><label>Field_5_2_3</label><input class="form-control input-sm" ng-model="vm.data.s5f23" /></td>
+          <td><label>Field_5_2_4</label><input class="form-control input-sm" ng-model="vm.data.s5f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_5_3_1</label><input class="form-control input-sm" ng-model="vm.data.s5f31" /></td>
+          <td><label>Field_5_3_2</label><input class="form-control input-sm" ng-model="vm.data.s5f32" /></td>
+          <td><label>Field_5_3_3</label><input class="form-control input-sm" ng-model="vm.data.s5f33" /></td>
+          <td><label>Field_5_3_4</label><input class="form-control input-sm" ng-model="vm.data.s5f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_5_4_1</label><input class="form-control input-sm" ng-model="vm.data.s5f41" /></td>
+          <td><label>Field_5_4_2</label><input class="form-control input-sm" ng-model="vm.data.s5f42" /></td>
+          <td><label>Field_5_4_3</label><input class="form-control input-sm" ng-model="vm.data.s5f43" /></td>
+          <td><label>Field_5_4_4</label><input class="form-control input-sm" ng-model="vm.data.s5f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_5_5_1</label><input class="form-control input-sm" ng-model="vm.data.s5f51" /></td>
+          <td><label>Field_5_5_2</label><input class="form-control input-sm" ng-model="vm.data.s5f52" /></td>
+          <td><label>Field_5_5_3</label><input class="form-control input-sm" ng-model="vm.data.s5f53" /></td>
+          <td><label>Field_5_5_4</label><input class="form-control input-sm" ng-model="vm.data.s5f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_5_6_1</label><input class="form-control input-sm" ng-model="vm.data.s5f61" /></td>
+          <td><label>Field_5_6_2</label><input class="form-control input-sm" ng-model="vm.data.s5f62" /></td>
+          <td><label>Field_5_6_3</label><input class="form-control input-sm" ng-model="vm.data.s5f63" /></td>
+          <td><label>Field_5_6_4</label><input class="form-control input-sm" ng-model="vm.data.s5f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-6">
+    <div class="panel-heading"><h4 class="panel-title">Section 6 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_6_1_1</label><input class="form-control input-sm" ng-model="vm.data.s6f11" /></td>
+          <td><label>Field_6_1_2</label><input class="form-control input-sm" ng-model="vm.data.s6f12" /></td>
+          <td><label>Field_6_1_3</label><input class="form-control input-sm" ng-model="vm.data.s6f13" /></td>
+          <td><label>Field_6_1_4</label><input class="form-control input-sm" ng-model="vm.data.s6f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_6_2_1</label><input class="form-control input-sm" ng-model="vm.data.s6f21" /></td>
+          <td><label>Field_6_2_2</label><input class="form-control input-sm" ng-model="vm.data.s6f22" /></td>
+          <td><label>Field_6_2_3</label><input class="form-control input-sm" ng-model="vm.data.s6f23" /></td>
+          <td><label>Field_6_2_4</label><input class="form-control input-sm" ng-model="vm.data.s6f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_6_3_1</label><input class="form-control input-sm" ng-model="vm.data.s6f31" /></td>
+          <td><label>Field_6_3_2</label><input class="form-control input-sm" ng-model="vm.data.s6f32" /></td>
+          <td><label>Field_6_3_3</label><input class="form-control input-sm" ng-model="vm.data.s6f33" /></td>
+          <td><label>Field_6_3_4</label><input class="form-control input-sm" ng-model="vm.data.s6f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_6_4_1</label><input class="form-control input-sm" ng-model="vm.data.s6f41" /></td>
+          <td><label>Field_6_4_2</label><input class="form-control input-sm" ng-model="vm.data.s6f42" /></td>
+          <td><label>Field_6_4_3</label><input class="form-control input-sm" ng-model="vm.data.s6f43" /></td>
+          <td><label>Field_6_4_4</label><input class="form-control input-sm" ng-model="vm.data.s6f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_6_5_1</label><input class="form-control input-sm" ng-model="vm.data.s6f51" /></td>
+          <td><label>Field_6_5_2</label><input class="form-control input-sm" ng-model="vm.data.s6f52" /></td>
+          <td><label>Field_6_5_3</label><input class="form-control input-sm" ng-model="vm.data.s6f53" /></td>
+          <td><label>Field_6_5_4</label><input class="form-control input-sm" ng-model="vm.data.s6f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_6_6_1</label><input class="form-control input-sm" ng-model="vm.data.s6f61" /></td>
+          <td><label>Field_6_6_2</label><input class="form-control input-sm" ng-model="vm.data.s6f62" /></td>
+          <td><label>Field_6_6_3</label><input class="form-control input-sm" ng-model="vm.data.s6f63" /></td>
+          <td><label>Field_6_6_4</label><input class="form-control input-sm" ng-model="vm.data.s6f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-7">
+    <div class="panel-heading"><h4 class="panel-title">Section 7 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_7_1_1</label><input class="form-control input-sm" ng-model="vm.data.s7f11" /></td>
+          <td><label>Field_7_1_2</label><input class="form-control input-sm" ng-model="vm.data.s7f12" /></td>
+          <td><label>Field_7_1_3</label><input class="form-control input-sm" ng-model="vm.data.s7f13" /></td>
+          <td><label>Field_7_1_4</label><input class="form-control input-sm" ng-model="vm.data.s7f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_7_2_1</label><input class="form-control input-sm" ng-model="vm.data.s7f21" /></td>
+          <td><label>Field_7_2_2</label><input class="form-control input-sm" ng-model="vm.data.s7f22" /></td>
+          <td><label>Field_7_2_3</label><input class="form-control input-sm" ng-model="vm.data.s7f23" /></td>
+          <td><label>Field_7_2_4</label><input class="form-control input-sm" ng-model="vm.data.s7f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_7_3_1</label><input class="form-control input-sm" ng-model="vm.data.s7f31" /></td>
+          <td><label>Field_7_3_2</label><input class="form-control input-sm" ng-model="vm.data.s7f32" /></td>
+          <td><label>Field_7_3_3</label><input class="form-control input-sm" ng-model="vm.data.s7f33" /></td>
+          <td><label>Field_7_3_4</label><input class="form-control input-sm" ng-model="vm.data.s7f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_7_4_1</label><input class="form-control input-sm" ng-model="vm.data.s7f41" /></td>
+          <td><label>Field_7_4_2</label><input class="form-control input-sm" ng-model="vm.data.s7f42" /></td>
+          <td><label>Field_7_4_3</label><input class="form-control input-sm" ng-model="vm.data.s7f43" /></td>
+          <td><label>Field_7_4_4</label><input class="form-control input-sm" ng-model="vm.data.s7f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_7_5_1</label><input class="form-control input-sm" ng-model="vm.data.s7f51" /></td>
+          <td><label>Field_7_5_2</label><input class="form-control input-sm" ng-model="vm.data.s7f52" /></td>
+          <td><label>Field_7_5_3</label><input class="form-control input-sm" ng-model="vm.data.s7f53" /></td>
+          <td><label>Field_7_5_4</label><input class="form-control input-sm" ng-model="vm.data.s7f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_7_6_1</label><input class="form-control input-sm" ng-model="vm.data.s7f61" /></td>
+          <td><label>Field_7_6_2</label><input class="form-control input-sm" ng-model="vm.data.s7f62" /></td>
+          <td><label>Field_7_6_3</label><input class="form-control input-sm" ng-model="vm.data.s7f63" /></td>
+          <td><label>Field_7_6_4</label><input class="form-control input-sm" ng-model="vm.data.s7f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-8">
+    <div class="panel-heading"><h4 class="panel-title">Section 8 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_8_1_1</label><input class="form-control input-sm" ng-model="vm.data.s8f11" /></td>
+          <td><label>Field_8_1_2</label><input class="form-control input-sm" ng-model="vm.data.s8f12" /></td>
+          <td><label>Field_8_1_3</label><input class="form-control input-sm" ng-model="vm.data.s8f13" /></td>
+          <td><label>Field_8_1_4</label><input class="form-control input-sm" ng-model="vm.data.s8f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_8_2_1</label><input class="form-control input-sm" ng-model="vm.data.s8f21" /></td>
+          <td><label>Field_8_2_2</label><input class="form-control input-sm" ng-model="vm.data.s8f22" /></td>
+          <td><label>Field_8_2_3</label><input class="form-control input-sm" ng-model="vm.data.s8f23" /></td>
+          <td><label>Field_8_2_4</label><input class="form-control input-sm" ng-model="vm.data.s8f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_8_3_1</label><input class="form-control input-sm" ng-model="vm.data.s8f31" /></td>
+          <td><label>Field_8_3_2</label><input class="form-control input-sm" ng-model="vm.data.s8f32" /></td>
+          <td><label>Field_8_3_3</label><input class="form-control input-sm" ng-model="vm.data.s8f33" /></td>
+          <td><label>Field_8_3_4</label><input class="form-control input-sm" ng-model="vm.data.s8f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_8_4_1</label><input class="form-control input-sm" ng-model="vm.data.s8f41" /></td>
+          <td><label>Field_8_4_2</label><input class="form-control input-sm" ng-model="vm.data.s8f42" /></td>
+          <td><label>Field_8_4_3</label><input class="form-control input-sm" ng-model="vm.data.s8f43" /></td>
+          <td><label>Field_8_4_4</label><input class="form-control input-sm" ng-model="vm.data.s8f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_8_5_1</label><input class="form-control input-sm" ng-model="vm.data.s8f51" /></td>
+          <td><label>Field_8_5_2</label><input class="form-control input-sm" ng-model="vm.data.s8f52" /></td>
+          <td><label>Field_8_5_3</label><input class="form-control input-sm" ng-model="vm.data.s8f53" /></td>
+          <td><label>Field_8_5_4</label><input class="form-control input-sm" ng-model="vm.data.s8f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_8_6_1</label><input class="form-control input-sm" ng-model="vm.data.s8f61" /></td>
+          <td><label>Field_8_6_2</label><input class="form-control input-sm" ng-model="vm.data.s8f62" /></td>
+          <td><label>Field_8_6_3</label><input class="form-control input-sm" ng-model="vm.data.s8f63" /></td>
+          <td><label>Field_8_6_4</label><input class="form-control input-sm" ng-model="vm.data.s8f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-9">
+    <div class="panel-heading"><h4 class="panel-title">Section 9 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_9_1_1</label><input class="form-control input-sm" ng-model="vm.data.s9f11" /></td>
+          <td><label>Field_9_1_2</label><input class="form-control input-sm" ng-model="vm.data.s9f12" /></td>
+          <td><label>Field_9_1_3</label><input class="form-control input-sm" ng-model="vm.data.s9f13" /></td>
+          <td><label>Field_9_1_4</label><input class="form-control input-sm" ng-model="vm.data.s9f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_9_2_1</label><input class="form-control input-sm" ng-model="vm.data.s9f21" /></td>
+          <td><label>Field_9_2_2</label><input class="form-control input-sm" ng-model="vm.data.s9f22" /></td>
+          <td><label>Field_9_2_3</label><input class="form-control input-sm" ng-model="vm.data.s9f23" /></td>
+          <td><label>Field_9_2_4</label><input class="form-control input-sm" ng-model="vm.data.s9f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_9_3_1</label><input class="form-control input-sm" ng-model="vm.data.s9f31" /></td>
+          <td><label>Field_9_3_2</label><input class="form-control input-sm" ng-model="vm.data.s9f32" /></td>
+          <td><label>Field_9_3_3</label><input class="form-control input-sm" ng-model="vm.data.s9f33" /></td>
+          <td><label>Field_9_3_4</label><input class="form-control input-sm" ng-model="vm.data.s9f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_9_4_1</label><input class="form-control input-sm" ng-model="vm.data.s9f41" /></td>
+          <td><label>Field_9_4_2</label><input class="form-control input-sm" ng-model="vm.data.s9f42" /></td>
+          <td><label>Field_9_4_3</label><input class="form-control input-sm" ng-model="vm.data.s9f43" /></td>
+          <td><label>Field_9_4_4</label><input class="form-control input-sm" ng-model="vm.data.s9f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_9_5_1</label><input class="form-control input-sm" ng-model="vm.data.s9f51" /></td>
+          <td><label>Field_9_5_2</label><input class="form-control input-sm" ng-model="vm.data.s9f52" /></td>
+          <td><label>Field_9_5_3</label><input class="form-control input-sm" ng-model="vm.data.s9f53" /></td>
+          <td><label>Field_9_5_4</label><input class="form-control input-sm" ng-model="vm.data.s9f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_9_6_1</label><input class="form-control input-sm" ng-model="vm.data.s9f61" /></td>
+          <td><label>Field_9_6_2</label><input class="form-control input-sm" ng-model="vm.data.s9f62" /></td>
+          <td><label>Field_9_6_3</label><input class="form-control input-sm" ng-model="vm.data.s9f63" /></td>
+          <td><label>Field_9_6_4</label><input class="form-control input-sm" ng-model="vm.data.s9f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-10">
+    <div class="panel-heading"><h4 class="panel-title">Section 10 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_10_1_1</label><input class="form-control input-sm" ng-model="vm.data.s10f11" /></td>
+          <td><label>Field_10_1_2</label><input class="form-control input-sm" ng-model="vm.data.s10f12" /></td>
+          <td><label>Field_10_1_3</label><input class="form-control input-sm" ng-model="vm.data.s10f13" /></td>
+          <td><label>Field_10_1_4</label><input class="form-control input-sm" ng-model="vm.data.s10f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_10_2_1</label><input class="form-control input-sm" ng-model="vm.data.s10f21" /></td>
+          <td><label>Field_10_2_2</label><input class="form-control input-sm" ng-model="vm.data.s10f22" /></td>
+          <td><label>Field_10_2_3</label><input class="form-control input-sm" ng-model="vm.data.s10f23" /></td>
+          <td><label>Field_10_2_4</label><input class="form-control input-sm" ng-model="vm.data.s10f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_10_3_1</label><input class="form-control input-sm" ng-model="vm.data.s10f31" /></td>
+          <td><label>Field_10_3_2</label><input class="form-control input-sm" ng-model="vm.data.s10f32" /></td>
+          <td><label>Field_10_3_3</label><input class="form-control input-sm" ng-model="vm.data.s10f33" /></td>
+          <td><label>Field_10_3_4</label><input class="form-control input-sm" ng-model="vm.data.s10f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_10_4_1</label><input class="form-control input-sm" ng-model="vm.data.s10f41" /></td>
+          <td><label>Field_10_4_2</label><input class="form-control input-sm" ng-model="vm.data.s10f42" /></td>
+          <td><label>Field_10_4_3</label><input class="form-control input-sm" ng-model="vm.data.s10f43" /></td>
+          <td><label>Field_10_4_4</label><input class="form-control input-sm" ng-model="vm.data.s10f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_10_5_1</label><input class="form-control input-sm" ng-model="vm.data.s10f51" /></td>
+          <td><label>Field_10_5_2</label><input class="form-control input-sm" ng-model="vm.data.s10f52" /></td>
+          <td><label>Field_10_5_3</label><input class="form-control input-sm" ng-model="vm.data.s10f53" /></td>
+          <td><label>Field_10_5_4</label><input class="form-control input-sm" ng-model="vm.data.s10f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_10_6_1</label><input class="form-control input-sm" ng-model="vm.data.s10f61" /></td>
+          <td><label>Field_10_6_2</label><input class="form-control input-sm" ng-model="vm.data.s10f62" /></td>
+          <td><label>Field_10_6_3</label><input class="form-control input-sm" ng-model="vm.data.s10f63" /></td>
+          <td><label>Field_10_6_4</label><input class="form-control input-sm" ng-model="vm.data.s10f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-11">
+    <div class="panel-heading"><h4 class="panel-title">Section 11 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_11_1_1</label><input class="form-control input-sm" ng-model="vm.data.s11f11" /></td>
+          <td><label>Field_11_1_2</label><input class="form-control input-sm" ng-model="vm.data.s11f12" /></td>
+          <td><label>Field_11_1_3</label><input class="form-control input-sm" ng-model="vm.data.s11f13" /></td>
+          <td><label>Field_11_1_4</label><input class="form-control input-sm" ng-model="vm.data.s11f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_11_2_1</label><input class="form-control input-sm" ng-model="vm.data.s11f21" /></td>
+          <td><label>Field_11_2_2</label><input class="form-control input-sm" ng-model="vm.data.s11f22" /></td>
+          <td><label>Field_11_2_3</label><input class="form-control input-sm" ng-model="vm.data.s11f23" /></td>
+          <td><label>Field_11_2_4</label><input class="form-control input-sm" ng-model="vm.data.s11f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_11_3_1</label><input class="form-control input-sm" ng-model="vm.data.s11f31" /></td>
+          <td><label>Field_11_3_2</label><input class="form-control input-sm" ng-model="vm.data.s11f32" /></td>
+          <td><label>Field_11_3_3</label><input class="form-control input-sm" ng-model="vm.data.s11f33" /></td>
+          <td><label>Field_11_3_4</label><input class="form-control input-sm" ng-model="vm.data.s11f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_11_4_1</label><input class="form-control input-sm" ng-model="vm.data.s11f41" /></td>
+          <td><label>Field_11_4_2</label><input class="form-control input-sm" ng-model="vm.data.s11f42" /></td>
+          <td><label>Field_11_4_3</label><input class="form-control input-sm" ng-model="vm.data.s11f43" /></td>
+          <td><label>Field_11_4_4</label><input class="form-control input-sm" ng-model="vm.data.s11f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_11_5_1</label><input class="form-control input-sm" ng-model="vm.data.s11f51" /></td>
+          <td><label>Field_11_5_2</label><input class="form-control input-sm" ng-model="vm.data.s11f52" /></td>
+          <td><label>Field_11_5_3</label><input class="form-control input-sm" ng-model="vm.data.s11f53" /></td>
+          <td><label>Field_11_5_4</label><input class="form-control input-sm" ng-model="vm.data.s11f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_11_6_1</label><input class="form-control input-sm" ng-model="vm.data.s11f61" /></td>
+          <td><label>Field_11_6_2</label><input class="form-control input-sm" ng-model="vm.data.s11f62" /></td>
+          <td><label>Field_11_6_3</label><input class="form-control input-sm" ng-model="vm.data.s11f63" /></td>
+          <td><label>Field_11_6_4</label><input class="form-control input-sm" ng-model="vm.data.s11f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+  <div class="panel panel-default section-12">
+    <div class="panel-heading"><h4 class="panel-title">Section 12 - policy block</h4></div>
+    <div class="panel-body">
+      <table class="table table-bordered table-condensed acip-legacy-grid">
+        <tr>
+          <td><label>Field_12_1_1</label><input class="form-control input-sm" ng-model="vm.data.s12f11" /></td>
+          <td><label>Field_12_1_2</label><input class="form-control input-sm" ng-model="vm.data.s12f12" /></td>
+          <td><label>Field_12_1_3</label><input class="form-control input-sm" ng-model="vm.data.s12f13" /></td>
+          <td><label>Field_12_1_4</label><input class="form-control input-sm" ng-model="vm.data.s12f14" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_12_2_1</label><input class="form-control input-sm" ng-model="vm.data.s12f21" /></td>
+          <td><label>Field_12_2_2</label><input class="form-control input-sm" ng-model="vm.data.s12f22" /></td>
+          <td><label>Field_12_2_3</label><input class="form-control input-sm" ng-model="vm.data.s12f23" /></td>
+          <td><label>Field_12_2_4</label><input class="form-control input-sm" ng-model="vm.data.s12f24" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_12_3_1</label><input class="form-control input-sm" ng-model="vm.data.s12f31" /></td>
+          <td><label>Field_12_3_2</label><input class="form-control input-sm" ng-model="vm.data.s12f32" /></td>
+          <td><label>Field_12_3_3</label><input class="form-control input-sm" ng-model="vm.data.s12f33" /></td>
+          <td><label>Field_12_3_4</label><input class="form-control input-sm" ng-model="vm.data.s12f34" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_12_4_1</label><input class="form-control input-sm" ng-model="vm.data.s12f41" /></td>
+          <td><label>Field_12_4_2</label><input class="form-control input-sm" ng-model="vm.data.s12f42" /></td>
+          <td><label>Field_12_4_3</label><input class="form-control input-sm" ng-model="vm.data.s12f43" /></td>
+          <td><label>Field_12_4_4</label><input class="form-control input-sm" ng-model="vm.data.s12f44" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_12_5_1</label><input class="form-control input-sm" ng-model="vm.data.s12f51" /></td>
+          <td><label>Field_12_5_2</label><input class="form-control input-sm" ng-model="vm.data.s12f52" /></td>
+          <td><label>Field_12_5_3</label><input class="form-control input-sm" ng-model="vm.data.s12f53" /></td>
+          <td><label>Field_12_5_4</label><input class="form-control input-sm" ng-model="vm.data.s12f54" /></td>
+        </tr>
+        <tr>
+          <td><label>Field_12_6_1</label><input class="form-control input-sm" ng-model="vm.data.s12f61" /></td>
+          <td><label>Field_12_6_2</label><input class="form-control input-sm" ng-model="vm.data.s12f62" /></td>
+          <td><label>Field_12_6_3</label><input class="form-control input-sm" ng-model="vm.data.s12f63" /></td>
+          <td><label>Field_12_6_4</label><input class="form-control input-sm" ng-model="vm.data.s12f64" /></td>
+        </tr>
+      </table>
+      <div class="row"><div class="col-md-6"><textarea class="form-control" rows="2"></textarea></div><div class="col-md-6"><select class="form-control"><option>Active</option></select></div></div>
+    </div>
+  </div>
+</div>

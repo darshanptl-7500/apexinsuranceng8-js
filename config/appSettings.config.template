@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Apex Commercial Insurance Platform - appSettings template -->
+<appSettings>
+  <add key="Apex.Environment" value="Development" />
+  <add key="Apex.Api.BaseUrl" value="http://localhost:50080/api" />
+  <add key="Apex.Jwt.Secret" value="CHANGE_ME_USE_KEY_VAULT_IN_PROD" />
+  <add key="Apex.Jwt.ExpiryMinutes" value="480" />
+  <add key="Apex.FileUpload.MaxBytes" value="52428800" />
+  <add key="Apex.Ocr.VendorEndpoint" value="https://ocr-vendor.example.com/api" />
+  <add key="Apex.Ocr.ApiKey" value="CHANGE_ME" />
+  <add key="Apex.Smtp.Host" value="smtp.internal.example.com" />
+  <add key="Apex.Smtp.Port" value="25" />
+  <add key="Apex.Reports.OutputShare" value="\\fileserver\reports" />
+  <add key="Apex.Hangfire.DashboardEnabled" value="true" />
+  <add key="Apex.FeatureFlags.CacheMinutes" value="15" />
+  <add key="Apex.Integrations.HealthCheckIntervalSeconds" value="60" />
+</appSettings>

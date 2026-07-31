@@ -1,0 +1,41 @@
+<div class="acip-auth-panel" style="max-width:420px;margin:60px auto;">
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h3 class="panel-title">Multi-Factor Authentication</h3>
+    </div>
+    <div class="panel-body">
+      <p class="text-muted">
+        Enter the 6-digit code sent to your device.
+        <br /><small>(Dev mode: any 6 digits work, e.g. <strong>123456</strong>)</small>
+      </p>
+
+      <div class="alert alert-danger" ng-if="errorMessage">{{errorMessage}}</div>
+
+      <form name="mfaForm" ng-submit="verify()" novalidate>
+        <div class="form-group">
+          <label for="mfaCode">Verification code</label>
+          <input id="mfaCode"
+                 type="text"
+                 class="form-control input-lg"
+                 maxlength="6"
+                 autocomplete="one-time-code"
+                 ng-model="code"
+                 placeholder="123456"
+                 autofocus />
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary btn-block"
+                ng-disabled="isSubmitting">
+          {{ isSubmitting ? 'Verifying...' : 'Verify &amp; Continue' }}
+        </button>
+
+        <button type="button"
+                class="btn btn-link btn-block"
+                ng-click="backToLogin()">
+          Back to sign in
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

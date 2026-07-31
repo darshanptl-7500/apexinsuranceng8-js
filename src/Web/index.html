@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- ng-app removed: Angular 8 UpgradeModule owns bootstrap (see scripts/ng8/main.js). -->
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title ng-bind="pageTitle || 'Apex Commercial Insurance Platform'">Apex Commercial Insurance Platform</title>
+  <link rel="shortcut icon" href="assets/favicon.ico">
+
+  <!-- build:css styles/vendor.css -->
+  <!-- bower:css -->
+  <link rel="stylesheet" href="bower_components/bootstrap/dist/css/bootstrap.css" />
+  <!-- endbower -->
+  <!-- endbuild -->
+
+  <!-- build:css styles/app.css -->
+  <link rel="stylesheet" href="styles/app.css">
+  <!-- endbuild -->
+</head>
+<body ng-class="{'acip-sidebar-collapsed': sidebarCollapsed, 'acip-auth-layout': isAuthRoute}">
+
+  <!-- Global loading overlay -->
+  <div acip-loading="globalLoading" class="acip-loading-overlay" ng-cloak>
+    <div class="acip-loading-spinner">
+      <i class="glyphicon glyphicon-refresh acip-spin"></i>
+      <span translate="COMMON.LOADING">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Main application shell -->
+  <div ui-view="root" class="acip-app-root"></div>
+
+  <!-- Legacy IE warning banner - TODO(2017-06): Remove when IE11 support dropped -->
+  <!--[if lte IE 11]>
+  <div class="alert alert-warning acip-ie-warning">
+    You are using an unsupported browser. Some features may not work correctly.
+  </div>
+  <![endif]-->
+
+  <!-- build:js scripts/vendor.js -->
+  <!-- bower:js -->
+  <script src="bower_components/angular/angular.js"></script>
+  <script src="bower_components/angular-animate/angular-animate.js"></script>
+  <script src="bower_components/angular-cookies/angular-cookies.js"></script>
+  <script src="bower_components/angular-messages/angular-messages.js"></script>
+  <script src="bower_components/angular-sanitize/angular-sanitize.js"></script>
+  <script src="bower_components/angular-ui-router/release/angular-ui-router.js"></script>
+  <script src="bower_components/angular-translate/angular-translate.js"></script>
+  <script src="bower_components/angular-translate-loader-static-files/angular-translate-loader-static-files.js"></script>
+  <script src="bower_components/jquery/dist/jquery.js"></script>
+  <script src="bower_components/bootstrap/dist/js/bootstrap.js"></script>
+  <script src="bower_components/lodash/lodash.js"></script>
+  <script src="bower_components/moment/moment.js"></script>
+  <script src="bower_components/chart.js/dist/Chart.js"></script>
+  <!-- endbower -->
+  <!-- endbuild -->
+
+  <!-- build:js scripts/app.js -->
+  <script src="app/legacy/globalHelpers.js"></script>
+  <script src="app/legacy/jquery.domHelpers.js"></script>
+  <script src="app/app.module.js"></script>
+  <script src="app/app.constants.js"></script>
+  <script src="app/providers/featureFlag.provider.js"></script>
+  <script src="app/factories/httpInterceptor.factory.js"></script>
+  <script src="app/services/api.service.js"></script>
+  <script src="app/services/auth.service.js"></script>
+  <script src="app/services/session.service.js"></script>
+  <script src="app/filters/currencyFormat.filter.js"></script>
+  <script src="app/filters/policyStatus.filter.js"></script>
+  <script src="app/filters/claimStatus.filter.js"></script>
+  <script src="app/filters/truncate.filter.js"></script>
+  <script src="app/filters/yesNo.filter.js"></script>
+  <script src="app/directives/acipLoading.directive.js"></script>
+  <script src="app/directives/acipDatePicker.directive.js"></script>
+  <script src="app/directives/acipConfirmClick.directive.js"></script>
+  <script src="app/directives/acipPermission.directive.js"></script>
+  <script src="app/directives/acipAutoFocus.directive.js"></script>
+  <script src="app/directives/acipListPager.directive.js"></script>
+  <script src="app/controllers/login.controller.js"></script>
+  <script src="app/controllers/forgotPassword.controller.js"></script>
+  <script src="app/controllers/resetPassword.controller.js"></script>
+  <script src="app/controllers/dashboard.controller.js"></script>
+  <script src="app/controllers/customersList.controller.js"></script>
+  <script src="app/controllers/brokersList.controller.js"></script>
+  <script src="app/controllers/moduleLists.controller.js"></script>
+  <script src="app/controllers/supportLists.controller.js"></script>
+  <script src="app/controllers/invoiceDetail.controller.js"></script>
+  <script src="app/controllers/paymentsList.controller.js"></script>
+  <script src="app/controllers/arAging.controller.js"></script>
+  <script src="app/controllers/slaMonitor.controller.js"></script>
+  <script src="app/controllers/notificationCenter.controller.js"></script>
+  <script src="app/controllers/emailTemplates.controller.js"></script>
+  <script src="app/controllers/adminPermissions.controller.js"></script>
+  <script src="app/controllers/adminUsers.controller.js"></script>
+  <script src="app/controllers/adminUserDetail.controller.js"></script>
+  <script src="app/controllers/globalSearch.controller.js"></script>
+  <script src="app/controllers/savedSearches.controller.js"></script>
+  <script src="app/controllers/systemConfig.controller.js"></script>
+  <script src="app/controllers/reportViewer.controller.js"></script>
+  <script src="app/controllers/scheduledReports.controller.js"></script>
+  <script src="app/controllers/complianceReports.controller.js"></script>
+  <script src="app/controllers/workflowDefinitions.controller.js"></script>
+  <script src="app/controllers/claimDetail.controller.js"></script>
+  <script src="app/controllers/claimCreate.controller.js"></script>
+  <script src="app/controllers/taskCreate.controller.js"></script>
+  <script src="app/controllers/submissionCreate.controller.js"></script>
+  <script src="app/controllers/submissionDetail.controller.js"></script>
+  <script src="app/controllers/ratingWorksheet.controller.js"></script>
+  <script src="app/controllers/referralDecide.controller.js"></script>
+  <script src="app/controllers/quoteCreate.controller.js"></script>
+  <script src="app/controllers/customerCreate.controller.js"></script>
+  <script src="app/controllers/customerDetail.controller.js"></script>
+  <script src="app/controllers/policyCreate.controller.js"></script>
+  <script src="app/controllers/policyEndorse.controller.js"></script>
+  <script src="app/controllers/policyCompare.controller.js"></script>
+  <script src="app/controllers/policyDetail.controller.js"></script>
+  <script src="app/controllers/documentDetail.controller.js"></script>
+  <script src="app/controllers/documentUpload.controller.js"></script>
+  <script src="app/controllers/documentsOcrQueue.controller.js"></script>
+  <script src="app/modules/auth/controllers/login.controller.js"></script>
+  <script src="app/modules/auth/controllers/mfa.controller.js"></script>
+  <script src="app/modules/auth/auth.module.js"></script>
+  <script src="app/modules/customers/controllers/customerDetails.controller.js"></script>
+  <script src="app/modules/brokers/services/commissionCalculator.service.js"></script>
+  <script src="app/modules/policies/controllers/policyDetails.controller.js"></script>
+  <script src="app/modules/policies/services/premiumCalculation.service.js"></script>
+  <script src="app/modules/policies/services/ratingEngine.service.js"></script>
+  <script src="app/modules/underwriting/controllers/referralApproval.controller.js"></script>
+  <script src="app/modules/claims/controllers/fnol.controller.js"></script>
+  <script src="app/modules/claims/controllers/claimDetails.controller.js"></script>
+  <script src="app/modules/billing/controllers/invoices.controller.js"></script>
+  <script src="app/modules/billing/controllers/invoiceDetails.controller.js"></script>
+  <script src="app/modules/customers/customers.module.js"></script>
+  <script src="app/modules/brokers/brokers.module.js"></script>
+  <script src="app/modules/policies/policies.module.js"></script>
+  <script src="app/modules/underwriting/underwriting.module.js"></script>
+  <script src="app/modules/claims/claims.module.js"></script>
+  <script src="app/modules/billing/billing.module.js"></script>
+  <script src="app/modules/documents/documents.module.js"></script>
+  <script src="app/modules/workflow/workflow.module.js"></script>
+  <script src="app/modules/reports/reports.module.js"></script>
+  <script src="app/modules/admin/admin.module.js"></script>
+  <script src="app/modules/notifications/notifications.module.js"></script>
+  <script src="app/modules/audit/audit.module.js"></script>
+  <script src="app/modules/search/search.module.js"></script>
+  <script src="app/modules/integrations/integrations.module.js"></script>
+  <script src="app/workbench/workbench.module.js"></script>
+  <script src="app/workbench/services/workbenchRegistry.service.js"></script>
+  <script src="app/workbench/services/workbenchRecents.service.js"></script>
+  <script src="app/workbench/services/workbenchFavorites.service.js"></script>
+  <script src="app/workbench/services/workbenchContext.service.js"></script>
+  <script src="app/workbench/controllers/workbenchShell.controller.js"></script>
+  <script src="app/workbench/controllers/workspaceHome.controller.js"></script>
+  <script src="app/workbench/controllers/workbenchNav.controller.js"></script>
+  <script src="app/modules/documents/services/documents.service.js"></script>
+  <script src="app/modules/documents/directives/documentUpload.directive.js"></script>
+  <script src="app/modules/documents/controllers/library.controller.js"></script>
+  <script src="app/modules/documents/controllers/upload.controller.js"></script>
+  <script src="app/modules/documents/controllers/preview.controller.js"></script>
+  <script src="app/modules/documents/controllers/ocrQueue.controller.js"></script>
+  <script src="app/modules/workflow/services/workflow.service.js"></script>
+  <script src="app/modules/workflow/controllers/taskQueue.controller.js"></script>
+  <script src="app/modules/reports/services/reports.service.js"></script>
+  <script src="app/modules/reports/controllers/catalog.controller.js"></script>
+  <script src="app/modules/notifications/services/notifications.service.js"></script>
+  <script src="app/modules/notifications/controllers/emailTemplates.controller.js"></script>
+  <script src="app/modules/admin/services/admin.service.js"></script>
+  <script src="app/modules/admin/controllers/users.controller.js"></script>
+  <script src="app/modules/admin/controllers/roles.controller.js"></script>
+  <script src="app/modules/admin/controllers/featureFlags.controller.js"></script>
+  <script src="app/modules/audit/services/audit.service.js"></script>
+  <script src="app/modules/audit/controllers/viewer.controller.js"></script>
+  <script src="app/modules/search/services/search.service.js"></script>
+  <script src="app/modules/integrations/services/integrations.service.js"></script>
+  <script src="app/modules/integrations/controllers/health.controller.js"></script>
+  <script src="app/app.config.js"></script>
+  <script src="app/app.routes.js"></script>
+  <script src="app/app.run.js"></script>
+  <!-- endbuild -->
+
+  <!-- Angular 8 hybrid tranche (ngUpgrade). Built by: npm run build:ng8
+       Until built, restore shim: cp scripts/ng8/main.shim.js scripts/ng8/main.js -->
+  <script src="scripts/ng8/main.js"
+          onerror="window.ACIP_NG8_LOAD_FAILED=true"></script>
+  <script src="app/hybrid/aj-fallback-bootstrap.js"></script>
+
+</body>
+</html>
