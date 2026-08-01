@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userprefs
+
+# Test results
+TestResults/
+coverage.*
+*.coverage
+*.coveragexml
+*.trx
+
+# Rider / VS
+.vs/
+.idea/
+*.DotSettings.user
+
+# ASP.NET Core secrets managed via Key Vault (D-10 compensating control)
+appsettings.Development.json
+appsettings.*.Development.json
