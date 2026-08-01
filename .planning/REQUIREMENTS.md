@@ -11,7 +11,7 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 
 - [x] **FND-01**: .NET 10 solution scaffolded with Clean Architecture layout (`Apex.Domain`, `Apex.Application`, `Apex.Infrastructure`, `Apex.Api`) and dependency-direction enforced by NetArchTest
 - [x] **FND-02**: `Microsoft.Extensions.DependencyInjection` container replaces Unity in the new solution (Unity is not referenced anywhere in the new codebase)
-- [ ] **FND-03**: EF Core 10 configured against the existing Azure SQL `ApexDb` schema using hand-aligned `IEntityTypeConfiguration<T>` mappings (no `EnsureCreated`, no auto-migrations)
+- [x] **FND-03**: EF Core 10 configured against the existing Azure SQL `ApexDb` schema using hand-aligned `IEntityTypeConfiguration<T>` mappings (no `EnsureCreated`, no auto-migrations)
 - [x] **FND-04**: Serilog structured logging via `Microsoft.Extensions.Logging` is the single logging stack (NLog is removed)
 - [x] **FND-05**: Azure Key Vault integration via `Azure.Identity` Managed Identity provides configuration secrets to the new stack
 - [x] **FND-06**: Local development runs on macOS and Windows against shared Azure SQL (no LocalDB, no Docker SQL required)
@@ -102,9 +102,9 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 ### Testing & Coverage
 
 - [x] **TST-01**: xUnit 2.9 + Moq + FluentAssertions 7 replaces MSTest 2.2 + handwritten fakes in the new backend test suite
-- [ ] **TST-02**: `WebApplicationFactory<T>` + Testcontainers integration tests exercise real HTTP + real SQL for each ported controller
-- [ ] **TST-03**: Playwright E2E suite upgraded to latest, parallelized (`workers > 1`), retries enabled in CI
-- [ ] **TST-04**: Playwright fixtures use deterministic seed data (no `test.skip()` fallbacks in CI)
+- [x] **TST-02**: `WebApplicationFactory<T>` + Testcontainers integration tests exercise real HTTP + real SQL for each ported controller
+- [x] **TST-03**: Playwright E2E suite upgraded to latest, parallelized (`workers > 1`), retries enabled in CI
+- [x] **TST-04**: Playwright fixtures use deterministic seed data (no `test.skip()` fallbacks in CI)
 - [ ] **TST-05**: Jest (or Vitest) unit tests replace Karma/Jasmine for the new Angular app; placeholder specs removed
 - [ ] **TST-06**: CI enforces ≥70% line coverage on new backend and new frontend before merge
 - [ ] **TST-07**: Coverage report published as a CI artifact and visible per PR
