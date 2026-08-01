@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>Apex.Api</RootNamespace>
+    <AssemblyName>Apex.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Transitive advisory GHSA-v5pm-xwqc-g5wc affects Microsoft.OpenApi 2.x pulled in by
+      Microsoft.AspNetCore.OpenApi 10.0.0 (shipped by Microsoft as part of ASP.NET Core 10).
+      Suppressed at the source project until a patched Microsoft.AspNetCore.OpenApi ships.
+      Tracked as a phase-1 deviation; revisit in phase 2 (Security Baseline).
+    -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-v5pm-xwqc-g5wc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Apex.Application\Apex.Application.csproj" />
+    <ProjectReference Include="..\Apex.Infrastructure\Apex.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Microsoft.Extensions.Options.DataAnnotations removed from Apex.Api — it is transitively supplied by the shared framework (Microsoft.AspNetCore.App); explicit reference triggers NU1510 warning-as-error. Infrastructure keeps the explicit reference because it does not target the ASP.NET framework. -->
+  </ItemGroup>
+
+</Project>
