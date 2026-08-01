@@ -15,8 +15,8 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 - [x] **FND-04**: Serilog structured logging via `Microsoft.Extensions.Logging` is the single logging stack (NLog is removed)
 - [x] **FND-05**: Azure Key Vault integration via `Azure.Identity` Managed Identity provides configuration secrets to the new stack
 - [x] **FND-06**: Local development runs on macOS and Windows against shared Azure SQL (no LocalDB, no Docker SQL required)
-- [ ] **FND-07**: GitHub Actions CI pipeline builds, tests, and produces deployable artifacts for the new stack (federated OIDC to Azure, no long-lived secrets)
-- [ ] **FND-08**: Azure App Service Linux target environment provisioned with deployment slots
+- [x] **FND-07**: GitHub Actions CI pipeline builds, tests, and produces deployable artifacts for the new stack (federated OIDC to Azure, no long-lived secrets)
+- [x] **FND-08**: Azure App Service Linux target environment provisioned with deployment slots
 - [x] **FND-09**: YARP reverse proxy deployed with all routes initially pointing to the legacy stack (no user-visible change)
 
 ### Security Remediation (must complete before any endpoint cutover)
@@ -106,8 +106,8 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 - [x] **TST-03**: Playwright E2E suite upgraded to latest, parallelized (`workers > 1`), retries enabled in CI
 - [x] **TST-04**: Playwright fixtures use deterministic seed data (no `test.skip()` fallbacks in CI)
 - [ ] **TST-05**: Jest (or Vitest) unit tests replace Karma/Jasmine for the new Angular app; placeholder specs removed
-- [ ] **TST-06**: CI enforces ≥70% line coverage on new backend and new frontend before merge
-- [ ] **TST-07**: Coverage report published as a CI artifact and visible per PR
+- [x] **TST-06**: CI enforces ≥70% line coverage on new backend and new frontend before merge
+- [x] **TST-07**: Coverage report published as a CI artifact and visible per PR
 
 ### Legacy Retirement
 
@@ -157,7 +157,7 @@ Empty on initial definition. Populated during roadmap creation — each requirem
 
 | Requirement | Phase | Status |
 |---|---|---|
-| FND-01..09 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Pending |
+| FND-01..09 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Complete (2026-08-01) |
 | SEC-01..16 | Phase 2 (Security Baseline on Legacy) | Pending |
 | AUTH-01..05 | Phase 3 (Auth Cutover) | Pending |
 | RPT-01..07 | Phase 4 (Reporting Subsystem to Service Bus) | Pending |
@@ -166,7 +166,7 @@ Empty on initial definition. Populated during roadmap creation — each requirem
 | FIN-01..04 | Phase 7 (Financial + Claims + Scale Wave) | Pending |
 | SCA-01..03 | Phase 7 (Financial + Claims + Scale Wave) | Pending |
 | FE-01..08 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
-| TST-01..04, TST-06..07 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Pending |
+| TST-01..04, TST-06..07 | Phase 1 (Foundation, CI/CD & Test Infrastructure) | Complete (2026-08-01) |
 | TST-05 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
 | RET-01..07 | Phase 8 (Frontend Consolidation & Legacy Retirement) | Pending |
 
