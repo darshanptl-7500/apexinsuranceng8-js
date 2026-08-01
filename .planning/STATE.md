@@ -12,14 +12,14 @@ See: `.planning/PROJECT.md` (updated 2026-08-01)
 
 **Phase 1: Foundation, CI/CD & Test Infrastructure**
 - Goal: Stand up the .NET 10 Clean Architecture skeleton, Key Vault + Managed Identity, GitHub Actions CI, YARP (all routes pointing to legacy), and the xUnit/Playwright/coverage test infrastructure the rest of the milestone will build on.
-- Status: Not started
-- Plans: 0 / TBD
+- Status: Ready to execute
+- Plans: 6 / 6 (4 waves)
 
 ## Roadmap Progress
 
 | # | Phase | Status | Progress |
 |---|---|---|---|
-| 1 | Foundation, CI/CD & Test Infrastructure | Pending | 0% |
+| 1 | Foundation, CI/CD & Test Infrastructure | Planned | 0% |
 | 2 | Security Baseline on Legacy | Pending | 0% |
 | 3 | Auth Cutover | Pending | 0% |
 | 4 | Reporting Subsystem to Service Bus | Pending | 0% |
@@ -35,6 +35,8 @@ See: `.planning/PROJECT.md` (updated 2026-08-01)
 - 2026-08-01: Domain research complete (5 docs in .planning/research/)
 - 2026-08-01: v1 requirements defined (79 requirements)
 - 2026-08-01: Roadmap created (8 phases)
+- 2026-08-01: Phase 1 context captured (21 locked decisions)
+- 2026-08-01: Phase 1 planned (6 plans across 4 waves, verified)
 
 ## Next Action
 
