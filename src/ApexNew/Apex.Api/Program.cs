@@ -1,6 +1,7 @@
 // FND-04 / D-13: Serilog is the single logging stack; SelfLog to stderr surfaces
 // bootstrap-time config binding errors before the main sinks are wired.
 using Apex.Api.Configuration;
+using Apex.Infrastructure.DependencyInjection;
 using Azure.Identity;
 using Serilog;
 using Serilog.Debugging;
@@ -44,6 +45,10 @@ try
 
     // D-12: probe fails boot if any RequiredSecrets are missing from Key Vault.
     builder.Services.AddHostedService<KeyVaultSecretProbe>();
+
+    // FND-03: skeleton EF Core wiring. UseSqlServer only when a connection string is configured
+    // so dev/test hosts still boot without a database (empty Database:ConnectionString).
+    builder.Services.AddApexInfrastructure(builder.Configuration);
 
     var app = builder.Build();
     app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
