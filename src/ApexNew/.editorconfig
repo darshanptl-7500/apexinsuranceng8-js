@@ -35,6 +35,8 @@ dotnet_style_readonly_field = true:warning
 dotnet_diagnostic.CA1848.severity = suggestion
 # Serilog's fluent sink API doesn't expose IFormatProvider positionally; the sink emits structured events, not culture-sensitive strings.
 dotnet_diagnostic.CA1305.severity = suggestion
+# CA1873: The rule flags any logging arg that isn't a compile-time constant even when it is a cheap property read. Serilog structured logging with placeholders is the pattern; enforcing LogInformation delegate-form here would obscure the message template.
+dotnet_diagnostic.CA1873.severity = suggestion
 # XML doc comments not required for internal APIs
 dotnet_diagnostic.CS1591.severity = none
 
