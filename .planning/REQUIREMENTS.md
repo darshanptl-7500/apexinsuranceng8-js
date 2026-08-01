@@ -13,11 +13,11 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 - [x] **FND-02**: `Microsoft.Extensions.DependencyInjection` container replaces Unity in the new solution (Unity is not referenced anywhere in the new codebase)
 - [ ] **FND-03**: EF Core 10 configured against the existing Azure SQL `ApexDb` schema using hand-aligned `IEntityTypeConfiguration<T>` mappings (no `EnsureCreated`, no auto-migrations)
 - [x] **FND-04**: Serilog structured logging via `Microsoft.Extensions.Logging` is the single logging stack (NLog is removed)
-- [ ] **FND-05**: Azure Key Vault integration via `Azure.Identity` Managed Identity provides configuration secrets to the new stack
+- [x] **FND-05**: Azure Key Vault integration via `Azure.Identity` Managed Identity provides configuration secrets to the new stack
 - [x] **FND-06**: Local development runs on macOS and Windows against shared Azure SQL (no LocalDB, no Docker SQL required)
 - [ ] **FND-07**: GitHub Actions CI pipeline builds, tests, and produces deployable artifacts for the new stack (federated OIDC to Azure, no long-lived secrets)
 - [ ] **FND-08**: Azure App Service Linux target environment provisioned with deployment slots
-- [ ] **FND-09**: YARP reverse proxy deployed with all routes initially pointing to the legacy stack (no user-visible change)
+- [x] **FND-09**: YARP reverse proxy deployed with all routes initially pointing to the legacy stack (no user-visible change)
 
 ### Security Remediation (must complete before any endpoint cutover)
 
