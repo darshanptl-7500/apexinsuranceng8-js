@@ -9,12 +9,12 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 
 ### Foundation
 
-- [ ] **FND-01**: .NET 10 solution scaffolded with Clean Architecture layout (`Apex.Domain`, `Apex.Application`, `Apex.Infrastructure`, `Apex.Api`) and dependency-direction enforced by NetArchTest
-- [ ] **FND-02**: `Microsoft.Extensions.DependencyInjection` container replaces Unity in the new solution (Unity is not referenced anywhere in the new codebase)
+- [x] **FND-01**: .NET 10 solution scaffolded with Clean Architecture layout (`Apex.Domain`, `Apex.Application`, `Apex.Infrastructure`, `Apex.Api`) and dependency-direction enforced by NetArchTest
+- [x] **FND-02**: `Microsoft.Extensions.DependencyInjection` container replaces Unity in the new solution (Unity is not referenced anywhere in the new codebase)
 - [ ] **FND-03**: EF Core 10 configured against the existing Azure SQL `ApexDb` schema using hand-aligned `IEntityTypeConfiguration<T>` mappings (no `EnsureCreated`, no auto-migrations)
-- [ ] **FND-04**: Serilog structured logging via `Microsoft.Extensions.Logging` is the single logging stack (NLog is removed)
+- [x] **FND-04**: Serilog structured logging via `Microsoft.Extensions.Logging` is the single logging stack (NLog is removed)
 - [ ] **FND-05**: Azure Key Vault integration via `Azure.Identity` Managed Identity provides configuration secrets to the new stack
-- [ ] **FND-06**: Local development runs on macOS and Windows against shared Azure SQL (no LocalDB, no Docker SQL required)
+- [x] **FND-06**: Local development runs on macOS and Windows against shared Azure SQL (no LocalDB, no Docker SQL required)
 - [ ] **FND-07**: GitHub Actions CI pipeline builds, tests, and produces deployable artifacts for the new stack (federated OIDC to Azure, no long-lived secrets)
 - [ ] **FND-08**: Azure App Service Linux target environment provisioned with deployment slots
 - [ ] **FND-09**: YARP reverse proxy deployed with all routes initially pointing to the legacy stack (no user-visible change)
@@ -101,7 +101,7 @@ Requirements for the modernization milestone. Each maps to exactly one roadmap p
 
 ### Testing & Coverage
 
-- [ ] **TST-01**: xUnit 2.9 + Moq + FluentAssertions 7 replaces MSTest 2.2 + handwritten fakes in the new backend test suite
+- [x] **TST-01**: xUnit 2.9 + Moq + FluentAssertions 7 replaces MSTest 2.2 + handwritten fakes in the new backend test suite
 - [ ] **TST-02**: `WebApplicationFactory<T>` + Testcontainers integration tests exercise real HTTP + real SQL for each ported controller
 - [ ] **TST-03**: Playwright E2E suite upgraded to latest, parallelized (`workers > 1`), retries enabled in CI
 - [ ] **TST-04**: Playwright fixtures use deterministic seed data (no `test.skip()` fallbacks in CI)
