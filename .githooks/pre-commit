@@ -1,0 +1,14 @@
+#!/bin/sh
+# D-10 non-negotiable: block commits adding appsettings.Development.json.
+if git diff --cached --name-only --diff-filter=A | grep -E '(^|/)appsettings\.Development\.json$' >/dev/null; then
+  echo "ERROR: appsettings.Development.json must not be committed (D-10)." >&2
+  echo "Use appsettings.Development.template.json for shared placeholders." >&2
+  exit 1
+fi
+
+# Best-effort local secret scan when gitleaks is on PATH.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact --config .gitleaks.toml || exit 1
+fi
+
+exit 0

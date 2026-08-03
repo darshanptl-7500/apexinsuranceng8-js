@@ -19,6 +19,9 @@ ACIP_E2E_CHANNEL=chrome ACIP_SKIP_WEBSERVER=1 npm run test:e2e
 # Feature flows only (Angular modules + core ops)
 npm run test:e2e:features
 
+# Create / validation functionality (customer, claim, policy, UW, users, task/quote)
+npm run test:e2e:functionality
+
 # Screens catalog / auth / hybrid hosts
 npm run test:e2e:screens
 npm run test:e2e:auth
@@ -50,6 +53,7 @@ ACIP_E2E_SCREENSHOT=off npm run test:e2e
 | Path | Coverage |
 |------|----------|
 | `e2e/specs/features/*.features.spec.ts` | Feature behaviors (search/filter/forms/nav) |
+| `e2e/specs/features/create-*.functionality.spec.ts` | Create + validation (customer, claim, policy, UW, users, task/quote/payment) |
 | `e2e/specs/all-screens.spec.ts` | Every leaf route mounts |
 | `e2e/specs/auth.spec.ts` | Public auth screens |
 | `e2e/specs/hybrid-components.spec.ts` | Downgraded / shim hosts |
