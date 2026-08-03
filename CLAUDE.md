@@ -1,0 +1,83 @@
+# CLAUDE.md — Apex Insurance Modernization
+
+Project guidance for Claude Code sessions in this repository.
+
+## Project
+
+**Apex Insurance Modernization** — brownfield production insurance platform being migrated:
+- Backend: .NET Framework 4.7.2 → **.NET 10**
+- Frontend: AngularJS 1.7.9 + Angular 8 hybrid → **latest stable Angular**
+- Messaging: RabbitMQ → **Azure Service Bus**
+- Hosting: Azure App Service Windows → **Azure App Service Linux**
+- Approach: **Strangler-fig behind YARP reverse proxy**
+
+**Core value:** Zero user disruption while the platform is rebuilt on modern, secure infrastructure — with all critical security defects resolved by end state.
+
+## RapidX Workflow
+
+This project uses the RapidX planning workflow. Key artifacts:
+
+- `.planning/PROJECT.md` — living project context
+- `.planning/config.json` — workflow preferences (YOLO, standard granularity, parallel, balanced models)
+- `.planning/codebase/` — snapshot of the legacy codebase (7 documents)
+- `.planning/research/` — modernization research (STACK, FEATURES, ARCHITECTURE, PITFALLS, SUMMARY)
+- `.planning/REQUIREMENTS.md` — 79 v1 requirements across 11 categories
+- `.planning/ROADMAP.md` — 8 phases mapped to requirements
+- `.planning/STATE.md` — current progress
+
+**Read these before making architectural or dependency decisions.**
+
+## Slash Commands
+
+- `/rapidx:progress` — see current state and next step
+- `/rapidx:discuss-phase N` — clarify approach before planning phase N
+- `/rapidx:plan-phase N` — create phase execution plan
+- `/rapidx:execute-phase N` — execute the current plan
+- `/rapidx:transition` — advance to next phase (updates PROJECT.md, STATE.md, REQUIREMENTS.md)
+- `/rapidx:map-codebase` — refresh the codebase snapshot
+
+## Guardrails from Research
+
+These are non-negotiable — see `.planning/research/PITFALLS.md` for full context.
+
+1. **Do not enable EF Core `UseLazyLoadingProxies`** — explicit `.Include(...)` per query; log query counts in dev
+2. **Do not run EF Core migrations against the existing Azure SQL schema** — schema is authoritative in `/database/`; hand-align `IEntityTypeConfiguration<T>`; never `EnsureCreated` or auto-migrate
+3. **Do not do a big-bang JWT signing key rotation** — stage via `IssuerSigningKeys` list (current + previous) so no session breaks at cutover
+4. **Do not port `CustomerService.Reactivate()` calling `Suspend()`** — active data-corruption bug; fix on port (SEC-12)
+5. **Do not port `ClaimService.AmountDue = TotalAmount`** — subtract payments (SEC-13)
+6. **Do not preserve `[AllowAnonymous]` on the 124 legacy endpoints** — default `[Authorize]` at base controller; every remaining anon endpoint needs an ADR (SEC-07)
+7. **Do not migrate Hangfire without SQL Server persistent storage** — in-flight jobs are lost on IIS recycle (SEC-09)
+8. **Do not use RabbitMQ topic semantics on Service Bus** — use a single **queue** (`acip.reports.generate`) with duplicate detection + DLQ enabled at creation
+9. **Do not introduce ngUpgrade bridging** — new Angular app is greenfield; URL-prefix routing at YARP switches users per module
+10. **Do not add new business features, redesign UI, or change business logic** — this is a modernization, not a rewrite
+
+## Stack Constraints
+
+- **Backend:** .NET 10, ASP.NET Core, EF Core 10, `Microsoft.Extensions.DependencyInjection`, Serilog, xUnit + Moq + FluentAssertions 7 (v7 pinned — v8 requires commercial license)
+- **Auth:** `Microsoft.AspNetCore.Authentication.JwtBearer` (RS256 via Key Vault), `PasswordHasher<T>` (PBKDF2 v3), Otp.NET for TOTP
+- **Messaging:** `Azure.Messaging.ServiceBus` with Managed Identity
+- **Frontend:** Latest stable Angular (standalone components + signals), esbuild, Node 22 LTS, Bootstrap 5.3 + ng-bootstrap, Jest (or Vitest), Playwright
+- **Never re-introduce:** NLog, Unity, static `Mapper.Map`, Newtonsoft.Json as default, Bower, Grunt, Karma, Moment, jQuery, `Microsoft.AspNet.*`, `Microsoft.Owin.*`, EF6, `HttpContext.Current`
+- **Deployment:** Azure App Service Linux, GitHub Actions with OIDC federated identity
+- **Local dev:** macOS + Windows against shared Azure SQL (no LocalDB, no Docker SQL)
+
+## Testing
+
+- xUnit + Moq for backend unit tests
+- `WebApplicationFactory<T>` + Testcontainers for integration tests (real HTTP + real SQL)
+- Playwright for E2E — parallelized in CI, retries enabled, deterministic seeded data
+- ≥70% coverage enforced by CI on both backend and frontend
+- Replace all placeholder `expect(true).toBe(true)` specs with real assertions
+
+## Git
+
+- Planning docs committed to `main` (config.commit_docs = true)
+- Commits use `docs:`, `feat:`, `fix:`, `chore:`, `test:`, `refactor:` prefixes
+- Never commit real secrets — Key Vault + Managed Identity is the pattern
+
+## Communication Style
+
+Be concise. State results and next actions directly. Reference file paths as clickable links (e.g., `.planning/ROADMAP.md`, `src/API/Startup.cs:52`).
+
+---
+*Generated by /rapidx:new-project on 2026-08-01.*
