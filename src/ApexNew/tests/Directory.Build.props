@@ -1,0 +1,11 @@
+<Project>
+  <!-- Inherit everything from the solution root Directory.Build.props, then override for test projects. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- Test projects don't need XML docs and rely on xUnit's `Method_Scenario_Expected` naming convention. -->
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1707;CA1861;CA2007</NoWarn>
+  </PropertyGroup>
+</Project>
