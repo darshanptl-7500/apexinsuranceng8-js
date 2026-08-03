@@ -23,6 +23,7 @@
     "test:e2e:auth": "playwright test e2e/specs/auth.spec.ts e2e/specs/features/auth.features.spec.ts",
     "test:e2e:screens": "playwright test e2e/specs/all-screens.spec.ts",
     "test:e2e:features": "playwright test e2e/specs/features",
+    "test:e2e:functionality": "playwright test e2e/specs/features/create-*.functionality.spec.ts",
     "test:e2e:hybrid": "playwright test e2e/specs/hybrid-components.spec.ts",
     "test:e2e:mock": "ACIP_E2E_MOCK_API=1 playwright test",
     "test:e2e:install": "playwright install chromium"
