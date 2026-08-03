@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Apex.Application</RootNamespace>
+    <AssemblyName>Apex.Application</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Apex.Domain\Apex.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
