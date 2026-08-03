@@ -37,7 +37,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Cache NuGet
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('src/ApexNew/**/packages.lock.json', 'src/ApexNew/Directory.Packages.props') }}
@@ -45,7 +45,7 @@ jobs:
             nuget-${{ runner.os }}-
 
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('src/ApexNew/Directory.Packages.props') }}
