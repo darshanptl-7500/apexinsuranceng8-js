@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userprefs
+
+# Test results
+TestResults/
+coverage.*
+*.coverage
+*.coveragexml
+*.trx
+
+# Rider / VS
+.vs/
+.idea/
+*.DotSettings.user
+
+# ASP.NET Core secrets managed via Key Vault (D-10 compensating control).
+# The `*.Development.template.json` files are intentionally committed and must NOT be ignored.
+**/appsettings.Development.json
+!**/appsettings.Development.template.json
