@@ -1,0 +1,165 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# FND-07: OIDC federated identity only. Long-lived Azure client credentials and
+# webapp publish profiles are prohibited — the acceptance test greps for those exact
+# tokens to fail the build if either sneaks back in.
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  RESOURCE_GROUP: rg-apex-shared
+  API_APP: apex-api-linux
+  YARP_APP: apex-yarp-linux
+
+jobs:
+  build:
+    name: build + publish artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: dotnet restore src/ApexNew/Apex.sln
+      - name: Publish Apex.Api
+        run: dotnet publish src/ApexNew/Apex.Api/Apex.Api.csproj -c Release -o out/api --no-restore
+      - name: Publish Apex.Yarp
+        run: dotnet publish src/ApexNew/Apex.Yarp/Apex.Yarp.csproj -c Release -o out/yarp --no-restore
+      - name: Upload Apex.Api artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-api
+          path: out/api
+      - name: Upload Apex.Yarp artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-yarp
+          path: out/yarp
+
+  deploy-staging:
+    name: deploy to staging slot
+    needs: build
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Download Apex.Api artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: apex-api
+          path: out/api
+      - name: Download Apex.Yarp artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: apex-yarp
+          path: out/yarp
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy Apex.Api → staging slot
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.API_APP }}
+          slot-name: staging
+          package: out/api
+      - name: Deploy Apex.Yarp → staging slot
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.YARP_APP }}
+          slot-name: staging
+          package: out/yarp
+
+  e2e-staging:
+    name: Apex.E2E against staging slot
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore + build E2E
+        run: |
+          dotnet restore src/ApexNew/tests/Apex.E2E/Apex.E2E.csproj
+          dotnet build src/ApexNew/tests/Apex.E2E/Apex.E2E.csproj -c Release --no-restore
+      - name: Install Playwright browsers
+        run: pwsh src/ApexNew/tests/Apex.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      - name: Run Apex.E2E
+        env:
+          APEX_E2E_BASE_URL: https://apex-yarp-linux-staging.azurewebsites.net
+          CI: "true"
+        run: |
+          dotnet test src/ApexNew/tests/Apex.E2E/Apex.E2E.csproj \
+            -c Release --no-build \
+            --logger "trx;LogFileName=e2e.trx" \
+            --results-directory TestResults/e2e
+      - name: Upload E2E artifacts (trx + traces if any)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-staging-${{ github.sha }}
+          path: |
+            TestResults/e2e/**/*.trx
+            src/ApexNew/tests/Apex.E2E/bin/Release/net10.0/playwright-traces/**
+          retention-days: 30
+
+  swap-prod:
+    name: swap staging → production (swap-with-preview)
+    needs: e2e-staging
+    runs-on: ubuntu-latest
+    # D-15: `production` environment requires manual approval in GitHub environment settings.
+    environment: production
+    steps:
+      - name: Azure login (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Apex.Api — swap-with-preview (preview)
+        run: |
+          az webapp deployment slot swap \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$API_APP" \
+            --slot staging \
+            --preserve-vnet true \
+            --action preview
+      - name: Apex.Yarp — swap-with-preview (preview)
+        run: |
+          az webapp deployment slot swap \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$YARP_APP" \
+            --slot staging \
+            --preserve-vnet true \
+            --action preview
+      # A dedicated production smoke could go here (curl /healthz on the preview target).
+      - name: Apex.Api — complete swap
+        run: |
+          az webapp deployment slot swap \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$API_APP" \
+            --slot staging \
+            --preserve-vnet true \
+            --action complete
+      - name: Apex.Yarp — complete swap
+        run: |
+          az webapp deployment slot swap \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$YARP_APP" \
+            --slot staging \
+            --preserve-vnet true \
+            --action complete
+      # Rollback path (documented, not run):
+      #   az webapp deployment slot swap ... --action reset
+      # reverses the previewed swap when run before --action complete.

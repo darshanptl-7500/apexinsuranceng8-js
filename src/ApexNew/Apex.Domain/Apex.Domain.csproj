@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Apex.Domain</RootNamespace>
+    <AssemblyName>Apex.Domain</AssemblyName>
+  </PropertyGroup>
+
+</Project>
