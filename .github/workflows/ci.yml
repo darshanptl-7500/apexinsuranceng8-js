@@ -1,0 +1,219 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main, "release/*"]
+  push:
+    branches: [main]
+
+# FND-07: OIDC federated identity only — no long-lived Azure secrets in this workflow.
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: read
+  actions: read
+  checks: write
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  build-and-test:
+    name: build + test + coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout (full history for baseline compare)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/ApexNew/**/packages.lock.json', 'src/ApexNew/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('src/ApexNew/Directory.Packages.props') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      # D-10: block appsettings.Development.json in the PR diff. The pre-commit hook is
+      # the primary line of defence for local commits; this is the CI backstop.
+      - name: Block appsettings.Development.json (D-10)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if git diff --name-only --diff-filter=A "origin/${BASE_REF}...HEAD" | grep -E '(^|/)appsettings\.Development\.json$'; then
+            echo "::error::D-10: appsettings.Development.json must never be committed. Use appsettings.Development.template.json."
+            exit 1
+          fi
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          config-path: .gitleaks.toml
+
+      - name: Dependency review
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+      - name: Restore
+        run: dotnet restore src/ApexNew/Apex.sln
+
+      - name: Build (Release, warnings-as-errors)
+        run: dotnet build src/ApexNew/Apex.sln -c Release --no-restore /warnaserror
+
+      - name: Unit + Architecture tests
+        run: |
+          dotnet test src/ApexNew/Apex.sln \
+            --no-build -c Release \
+            --filter "FullyQualifiedName!~IntegrationTests&FullyQualifiedName!~Apex.E2E" \
+            --collect:"XPlat Code Coverage" \
+            --settings src/ApexNew/tests/coverlet.runsettings \
+            --results-directory TestResults/unit \
+            --logger "trx;LogFileName=unit.trx"
+
+      # D-19: Testcontainers on the same Ubuntu runner. Docker is pre-installed on GitHub-hosted ubuntu-latest.
+      - name: Integration tests (Testcontainers MSSQL)
+        run: |
+          dotnet test src/ApexNew/tests/Apex.Api.IntegrationTests/Apex.Api.IntegrationTests.csproj \
+            -c Release \
+            --collect:"XPlat Code Coverage" \
+            --settings src/ApexNew/tests/coverlet.runsettings \
+            --results-directory TestResults/int \
+            --logger "trx;LogFileName=int.trx"
+
+      - name: Install Playwright browsers
+        run: |
+          pwsh src/ApexNew/tests/Apex.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      # D-17: Playwright smoke against a locally-started Apex.Api. Full E2E runs in deploy.yml against staging.
+      - name: Start Apex.Api (background) for smoke
+        run: |
+          nohup dotnet run --project src/ApexNew/Apex.Api/Apex.Api.csproj -c Release --no-build \
+            --urls http://localhost:5000 > apex-api.log 2>&1 &
+          echo $! > apex-api.pid
+          # Wait for /healthz to become ready (up to 60s)
+          for i in $(seq 1 60); do
+            if curl -sSf http://localhost:5000/healthz >/dev/null 2>&1; then
+              echo "Apex.Api ready after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Playwright smoke (Category=Smoke)
+        env:
+          APEX_E2E_BASE_URL: http://localhost:5000
+          CI: "true"
+        run: |
+          dotnet test src/ApexNew/tests/Apex.E2E/Apex.E2E.csproj \
+            -c Release --no-build \
+            --filter "Category=Smoke" \
+            --logger "trx;LogFileName=smoke.trx" \
+            --results-directory TestResults/smoke
+
+      - name: Stop Apex.Api
+        if: always()
+        run: |
+          if [ -f apex-api.pid ]; then
+            kill "$(cat apex-api.pid)" || true
+          fi
+
+      - name: Install ReportGenerator
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+
+      - name: Merge coverage
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          reportgenerator \
+            "-reports:TestResults/**/coverage.cobertura.xml" \
+            "-targetdir:TestResults/CoverageReport" \
+            "-reporttypes:HtmlSummary;Cobertura;MarkdownSummaryGithub"
+
+      # D-16: 70% line-coverage floor + 2pp regression cap vs main baseline.
+      - name: Enforce coverage floor and regression
+        env:
+          FLOOR: '70'
+          REGRESSION_MAX_PP: '2'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.base_ref }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          LINE=$(xmllint --xpath "string(/coverage/@line-rate)" TestResults/CoverageReport/Cobertura.xml)
+          PCT=$(python3 -c "print(round(float('$LINE') * 100, 2))")
+          echo "$PCT" > TestResults/CoverageReport/line-rate.txt
+          echo "PR coverage: $PCT%"
+
+          awk -v a="$PCT" -v b="$FLOOR" 'BEGIN{ exit !(a+0 >= b+0) }' \
+            || { echo "::error::coverage $PCT% below floor $FLOOR%"; exit 1; }
+
+          BASE_URL=$(gh api "repos/${REPO}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name==\"coverage-baseline\" and .workflow_run.head_branch==\"${BASE_REF}\") | .archive_download_url" \
+            | head -1 || true)
+          if [ -z "$BASE_URL" ]; then
+            echo "No baseline artifact yet on ${BASE_REF}; skipping regression compare (first run)."
+            exit 0
+          fi
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -o base.zip "$BASE_URL"
+          unzip -o base.zip -d base >/dev/null
+          BASE_PCT=$(cat base/line-rate.txt)
+          echo "Baseline coverage: $BASE_PCT%"
+          awk -v base="$BASE_PCT" -v curr="$PCT" -v cap="$REGRESSION_MAX_PP" \
+            'BEGIN {
+              drop = base - curr;
+              if (drop > cap+0) {
+                printf "::error::coverage dropped %.2fpp (base %.2f%% -> curr %.2f%%, cap %spp)\n", drop, base, curr, cap;
+                exit 1
+              }
+            }'
+
+      # TST-07: HTML coverage report as a per-PR artifact.
+      - name: Publish coverage report (per PR)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: TestResults/CoverageReport
+          retention-days: 30
+
+      # Baseline for future regression compares — main pushes only.
+      - name: Publish coverage-baseline (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-baseline
+          path: TestResults/CoverageReport/line-rate.txt
+          retention-days: 90
+
+      - name: Publish test results (trx)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ github.sha }}
+          path: |
+            TestResults/**/*.trx
+          retention-days: 14

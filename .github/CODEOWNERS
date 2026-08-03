@@ -1,0 +1,9 @@
+# D-21: architectural + planning changes require owner review.
+# The GitHub-hosted teams below are placeholders — replace with the actual @org/<team>
+# slugs before enabling "Require review from Code Owners" in main branch protection.
+
+/docs/adr/**       @apex-arch-council
+/.planning/**      @apex-arch-council
+/src/ApexNew/**    @apex-backend-leads
+/.github/**        @apex-devops
+/.githooks/**      @apex-devops

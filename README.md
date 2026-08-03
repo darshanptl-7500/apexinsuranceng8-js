@@ -88,6 +88,20 @@ See [docs/angularjs-angular8-hybrid-migration.md](docs/angularjs-angular8-hybrid
 
 The SPA calls the API at `http://localhost:8080/api`.
 
+### 5. Playwright e2e (all screens & hybrid components)
+
+With the API (and optionally the SPA) already running:
+
+```powershell
+cd src\Web
+npm run test:e2e:install
+npm run test:e2e
+```
+
+If Chromium download is blocked, use system Chrome: `$env:ACIP_E2E_CHANNEL="chrome"; npm run test:e2e`
+
+Details: [src/Web/e2e/README.md](src/Web/e2e/README.md).
+
 ---
 
 ## Demo login

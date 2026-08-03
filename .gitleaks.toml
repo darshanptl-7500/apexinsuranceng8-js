@@ -1,0 +1,11 @@
+title = "apex-gitleaks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "apex-appsettings-development-json"
+description = "D-10: appsettings.Development.json must never be committed. Use appsettings.Development.template.json for shared placeholders."
+regex = '''(?i)appsettings\.Development\.json'''
+path  = '''(?i)appsettings\.Development\.json$'''
+tags  = ["secret-hygiene", "D-10"]
